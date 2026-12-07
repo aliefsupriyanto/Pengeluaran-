@@ -5,420 +5,833 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Buku Keuangan Juragan</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root {
-            --bg-deep: #050b14;
-            --bg-surface: #0a1120;
-            --bg-card: rgba(16, 24, 40, 0.65);
-            --bg-card-hover: rgba(21, 31, 50, 0.85);
-            --border-glass: rgba(255, 255, 255, 0.08);
-            --border-highlight: rgba(234, 179, 8, 0.3);
+            --bg-body: #f1f5f9;
+            --bg-header: #0b1120;
+            --bg-card: #ffffff;
+            --bg-subtle: #f8fafc;
+            --border-color: #e2e8f0;
             
-            --gold-primary: #eab308;
-            --gold-light: #fde047;
-            --gold-dark: #a16207;
-            --gold-gradient: linear-gradient(135deg, #fde047 0%, #eab308 50%, #ca8a04 100%);
-            --gold-glow: rgba(234, 179, 8, 0.15);
+            --accent-primary: #d97706;
+            --accent-hover: #b45309;
+            --accent-soft: #fef3c7;
+            --brand-indigo: #4f46e5;
             
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --text-subtle: #475569;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --text-subtle: #94a3b8;
             
-            --success: #10b981;
-            --success-bg: rgba(16, 185, 129, 0.15);
-            --danger: #ef4444;
-            --danger-bg: rgba(239, 68, 68, 0.15);
-            --info: #3b82f6;
-            --info-bg: rgba(59, 130, 246, 0.15);
+            --success: #16a34a;
+            --success-bg: #dcfce7;
+            --danger: #dc2626;
+            --danger-bg: #fee2e2;
+            --info: #2563eb;
+            --info-bg: #dbeafe;
             
-            --radius-xl: 24px;
+            --radius-xl: 20px;
             --radius-lg: 16px;
             --radius-md: 12px;
-            --radius-sm: 8px;
-            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --radius-sm: 9px;
+            --shadow-card: 0 4px 16px rgba(15, 23, 42, 0.04);
+            --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
 
         body {
-            background-color: var(--bg-deep);
-            background-image: 
-                radial-gradient(circle at 0% 0%, rgba(234, 179, 8, 0.08) 0%, transparent 40%),
-                radial-gradient(circle at 100% 100%, rgba(16, 185, 129, 0.05) 0%, transparent 40%);
-            background-attachment: fixed;
+            background: linear-gradient(180deg, #e2e8f0 0%, #f1f5f9 45%, #eef2f6 100%);
             color: var(--text-main);
             margin: 0; padding: 0; min-height: 100vh;
             display: flex; justify-content: center; align-items: flex-start;
         }
 
-        ::-webkit-scrollbar { width: 4px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: var(--gold-primary); }
-
         .app-container {
             width: 100%; max-width: 480px;
-            background: var(--bg-surface);
+            background: var(--bg-body);
             min-height: 100vh; display: flex; flex-direction: column;
-            box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
-            position: relative; overflow-x: hidden;
+            position: relative; padding-bottom: 40px;
         }
 
         @media (min-width: 500px) {
             .app-container {
-                min-height: 96vh;
-                margin: 2vh 0;
-                border-radius: 32px;
-                border: 1px solid var(--border-glass);
+                margin: 18px 0;
+                border-radius: 26px;
+                overflow: hidden;
+                box-shadow: 0 18px 42px rgba(15, 23, 42, 0.1);
+                border: 1px solid #cbd5e1;
             }
         }
 
-        /* OVERLAY LOADING */
-        #loading-overlay {
-            position: absolute; inset: 0;
-            background: rgba(5, 11, 20, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-            z-index: 999; display: flex; flex-direction: column; justify-content: center; align-items: center;
-            color: var(--gold-light); font-weight: 700; font-size: 14px; letter-spacing: 0.5px; transition: var(--transition);
-        }
-        .spinner {
-            width: 48px; height: 48px; border: 3px solid rgba(234, 179, 8, 0.1);
-            border-top: 3px solid var(--gold-primary); border-radius: 50%;
-            animation: spin 0.8s cubic-bezier(0.6, 0.2, 0.4, 0.8) infinite; margin-bottom: 20px;
-        }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
-        /* HEADER */
-        .header {
-            padding: 24px 20px 16px; text-align: center; 
-            position: sticky; top: 0; z-index: 100;
-            background: linear-gradient(to bottom, rgba(5, 11, 20, 1) 40%, rgba(5, 11, 20, 0) 100%);
-            backdrop-filter: blur(8px);
-        }
-        .header h2 {
-            margin: 0; font-size: 18px; letter-spacing: 1px;
-            background: var(--gold-gradient); -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent; font-weight: 800; text-transform: uppercase;
-        }
-
-        /* PREMIUM WALLET CARD */
-        .total-card {
-            background: linear-gradient(145deg, rgba(23, 33, 53, 0.9) 0%, rgba(13, 19, 33, 0.95) 100%);
-            margin: 0 16px 24px; border-radius: var(--radius-xl); padding: 24px;
-            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.15);
-            border: 1px solid var(--border-glass); position: relative; overflow: hidden;
-        }
-        .total-card::before {
-            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
-            background: radial-gradient(circle, rgba(255,255,255,0.03) 0%, transparent 60%);
-            pointer-events: none;
-        }
-
-        .active-account-info { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
-        .acc-badge { background: rgba(0,0,0,0.3); padding: 6px 12px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.05); display: flex; align-items: center; gap: 6px; }
-        .acc-badge span { font-size: 10px; color: var(--text-muted); font-weight: 600; letter-spacing: 0.5px;}
-        .acc-badge strong { color: var(--gold-light); font-size: 12px; }
-
-        .balance-label { font-size: 11px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0; display: block; }
-        
-        /* 3 KARTU / SLOT SALDO */
-        .period-select {
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid var(--border-glass);
-            color: var(--gold-light);
-            border-radius: var(--radius-sm);
-            padding: 6px 10px;
-            font-size: 11px;
-            font-weight: 700;
-            outline: none;
-            cursor: pointer;
-            text-transform: uppercase;
-        }
-        .period-select option { background: var(--bg-surface); color: white; }
-
-        .balance-stack {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            margin-bottom: 24px;
-        }
-        .balance-slot {
-            background: rgba(0, 0, 0, 0.25);
-            padding: 14px 16px;
-            border-radius: var(--radius-md);
-            border: 1px solid rgba(255, 255, 255, 0.05);
+        /* TOP HEADER BAR */
+        .top-navbar {
+            background: linear-gradient(135deg, #0b1120 0%, #172554 100%);
+            color: #ffffff;
+            padding: 16px 18px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            transition: var(--transition);
+            position: sticky; top: 0; z-index: 100;
+            gap: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         }
-        .balance-slot:hover {
-            background: rgba(0, 0, 0, 0.4);
-            border-color: rgba(255, 255, 255, 0.15);
+        .brand-box { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .brand-icon {
+            width: 38px; height: 38px; border-radius: 12px;
+            background: linear-gradient(135deg, #fbbf24, #d97706);
+            color: #ffffff; font-weight: 800; font-size: 16px;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 6px 14px rgba(217, 119, 6, 0.35);
+            flex-shrink: 0;
         }
-        .balance-slot-right {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            align-items: flex-end;
+        .brand-title { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -0.25px; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .brand-subtitle { margin: 2px 0 0; font-size: 11px; color: #cbd5e1; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        
+        .sheet-badge {
+            background: rgba(16, 185, 129, 0.16);
+            border: 1px solid rgba(52, 211, 153, 0.35);
+            color: #6ee7b7;
+            padding: 7px 12px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            display: inline-flex; align-items: center; gap: 6px;
+            cursor: pointer; transition: var(--transition);
+            white-space: nowrap; flex-shrink: 0;
         }
-        .balance-val { 
-            font-size: 18px; 
-            font-weight: 800; 
-            letter-spacing: -0.5px;
-            text-shadow: 0 2px 8px rgba(0,0,0,0.5);
-            text-align: left;
+        .sheet-badge:hover { background: rgba(16, 185, 129, 0.26); transform: translateY(-1px); }
+        .sheet-badge.disconnected {
+            background: rgba(148, 163, 184, 0.16);
+            border-color: rgba(148, 163, 184, 0.35);
+            color: #cbd5e1;
         }
+        .sheet-badge.syncing {
+            background: rgba(245, 158, 11, 0.2);
+            border-color: rgba(245, 158, 11, 0.45);
+            color: #fcd34d;
+        }
+        .sheet-dot { width: 7px; height: 7px; background: #34d399; border-radius: 50%; flex-shrink: 0; }
+        .sheet-badge.disconnected .sheet-dot { background: #94a3b8; }
+        .sheet-badge.syncing .sheet-dot {
+            background: transparent;
+            border: 2px solid #fbbf24;
+            border-top-color: transparent;
+            animation: spin 0.7s linear infinite;
+        }
+
+        /* CONTENT WRAPPER */
+        .main-content { padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+
+        /* MODERN WHITE CARD */
+        .clean-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-card);
+        }
+
+        .card-section-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 14px; gap: 8px;
+        }
+        .card-section-title {
+            font-size: 11.5px; font-weight: 800; color: var(--text-main);
+            text-transform: uppercase; letter-spacing: 0.6px; margin: 0;
+        }
+        .pill-counter {
+            background: #f1f5f9; color: #334155;
+            font-size: 11px; font-weight: 700; padding: 4px 11px; border-radius: 999px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .unified-divider {
+            border: none;
+            border-top: 1px dashed #cbd5e1;
+            margin: 16px 0;
+        }
+
+        /* AKUN SELECTOR & ACTION BAR */
+        .account-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; }
+        .account-selector {
+            flex: 1; padding: 10px 12px; border-radius: var(--radius-md);
+            border: 1px solid var(--border-color); background: var(--bg-subtle);
+            color: var(--text-main); font-weight: 700; font-size: 13px; outline: none;
+            cursor: pointer; transition: var(--transition);
+        }
+        .account-selector:focus { border-color: var(--brand-indigo); background: #ffffff; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12); }
+        
+        .btn-icon-action {
+            padding: 10px 12px; border-radius: var(--radius-md);
+            font-weight: 700; font-size: 12px; cursor: pointer;
+            border: 1px solid var(--border-color); background: #ffffff;
+            color: var(--text-main); transition: var(--transition);
+            display: flex; align-items: center; gap: 4px; white-space: nowrap;
+        }
+        .btn-icon-action:hover { background: var(--bg-subtle); }
+        .btn-icon-action:active { transform: scale(0.96); }
+        .btn-trf { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+        .btn-new { background: #f0fdf4; color: #15803d; border-color: #bbf7d0; }
+
+        /* RINGKASAN SALDO SISTEMATIS */
+        .balance-hero {
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            border: 1px solid #fde68a;
+            border-left: 4px solid var(--accent-primary);
+            border-radius: var(--radius-lg);
+            padding: 14px;
+            display: flex; justify-content: space-between; align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .balance-hero-top {
+            display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+            margin-bottom: 4px;
+        }
+        .balance-sub-label {
+            font-size: 10.5px; font-weight: 800; color: #78350f;
+            text-transform: uppercase; letter-spacing: 0.45px;
+        }
+        .period-pill {
+            background: rgba(255, 255, 255, 0.9); border: 1px solid #fcd34d;
+            color: #92400e; border-radius: 999px;
+            padding: 2px 8px; font-size: 10px; font-weight: 800;
+            text-transform: uppercase; white-space: nowrap;
+        }
+        .balance-val { font-size: 20px; font-weight: 800; letter-spacing: -0.4px; line-height: 1.2; white-space: nowrap; }
         .balance-val.positive { color: var(--success); }
         .balance-val.negative { color: var(--danger); }
-        .balance-val.neutral { color: white; }
+        .balance-val.neutral { color: var(--text-main); }
 
-        .month-comparison-grid {
-            display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
-            padding-top: 16px; border-top: 1px dashed rgba(255,255,255,0.1);
+        .btn-recap-year {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #ffffff;
+            border: none; border-radius: var(--radius-md);
+            padding: 9px 12px; font-size: 11px; font-weight: 700;
+            cursor: pointer; transition: var(--transition);
+            display: inline-flex; align-items: center; gap: 5px;
+            white-space: nowrap; flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.16);
         }
-        .mc-item { display: flex; flex-direction: column; gap: 4px; }
-        .mc-label { font-size: 11px; color: var(--text-muted); font-weight: 600; }
-        .mc-value { font-size: 16px; font-weight: 800; }
+        .btn-recap-year:hover { transform: translateY(-1px); opacity: 0.96; }
+
+        .cashflow-row {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+            margin-bottom: 10px;
+        }
+        .cashflow-box {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 11px 12px;
+        }
+        .mc-label { font-size: 11px; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 3px; }
+        .mc-value { font-size: 15px; font-weight: 800; white-space: nowrap; }
         .mc-value.income { color: var(--success); }
         .mc-value.expense { color: var(--danger); }
-        
-        .trend-wrapper { font-size: 12px; font-weight: 700; text-align: center; margin-top: 16px; padding: 10px; background: rgba(0,0,0,0.2); border-radius: var(--radius-md); }
 
-        /* AKSI & NAVIGASI */
-        .actions { display: flex; padding: 0 16px; gap: 8px; margin-bottom: 24px; }
-        .account-selector { 
-            flex: 1; padding: 12px 14px; border-radius: var(--radius-md); 
-            border: 1px solid var(--border-glass); background: rgba(255,255,255,0.03); 
-            color: var(--text-main); font-weight: 600; outline: none; font-size: 12px; 
-            cursor: pointer; appearance: none; transition: var(--transition);
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%3C94a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-            background-repeat: no-repeat; background-position: right 10px center; padding-right: 30px;
-        }
-        .account-selector:focus { border-color: var(--gold-primary); background: rgba(255,255,255,0.06); }
-        
-        .btn-action { padding: 12px; border-radius: var(--radius-md); font-weight: 700; font-size: 12px; cursor: pointer; transition: var(--transition); border: 1px solid transparent; display: flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap;}
-        .btn-action:active { transform: scale(0.96); }
-        .btn-add { background: var(--success-bg); color: var(--success); border-color: rgba(16, 185, 129, 0.2); }
-        .btn-edit { background: rgba(255,255,255,0.05); color: var(--text-main); border-color: var(--border-glass); }
-        .btn-transfer { background: rgba(14, 165, 233, 0.15); color: #38bdf8; border-color: rgba(14, 165, 233, 0.3); }
-
-        /* FORM INPUT */
-        .transaction-form-card { 
-            background: var(--bg-card); border: 1px solid var(--border-glass); 
-            margin: 0 16px 24px; padding: 20px; border-radius: var(--radius-xl); 
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); 
-        }
-        .transaction-form-card h3 { margin: 0 0 20px 0; font-size: 15px; color: var(--gold-light); display: flex; align-items: center; gap: 8px; font-weight: 800; letter-spacing: 0.5px;}
-        
-        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-        .form-group { display: flex; flex-direction: column; gap: 8px; }
-        .form-group.full-width { grid-column: 1 / -1; }
-        .form-label { font-size: 11px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
-        
-        .form-control { 
-            background: rgba(0, 0, 0, 0.2); border: 1px solid var(--border-glass); 
-            color: white; padding: 14px 16px; border-radius: var(--radius-md); font-size: 13px; 
-            outline: none; transition: var(--transition); width: 100%;
-        }
-        .form-control:focus { border-color: var(--gold-primary); background: rgba(0,0,0,0.4); box-shadow: 0 0 0 4px var(--gold-glow); }
-        input[type="datetime-local"]::-webkit-calendar-picker-indicator, 
-        input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.8) sepia(1) saturate(5) hue-rotate(5deg); cursor: pointer; opacity: 0.8; }
-        
-        .input-amount-wrapper { position: relative; }
-        .input-amount-prefix { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-size: 18px; font-weight: 700; color: var(--text-muted); }
-        #input-amount { padding-left: 48px; font-size: 20px; font-weight: 800; color: var(--gold-light); height: 56px; }
-
-        .btn-submit { 
-            background: var(--gold-gradient); color: #050b14; border: none; 
-            padding: 16px; border-radius: var(--radius-md); font-weight: 800; font-size: 14px; 
-            cursor: pointer; width: 100%; margin-top: 10px; grid-column: 1 / -1; 
-            transition: var(--transition); text-transform: uppercase; letter-spacing: 1px;
-            box-shadow: 0 8px 20px rgba(234, 179, 8, 0.25);
-        }
-        .btn-submit:active { transform: translateY(2px); box-shadow: 0 4px 10px rgba(234, 179, 8, 0.2); }
-
-        /* SECTION RIWAYAT */
-        .history-section { 
-            background: var(--bg-card); border-radius: var(--radius-xl) var(--radius-xl) 0 0; 
-            padding: 24px 16px 40px; flex: 1; border-top: 1px solid var(--border-glass); 
-            display: flex; flex-direction: column; position: relative;
-        }
-        .history-section::before {
-            content: ''; position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
-            width: 40px; height: 4px; background: rgba(255,255,255,0.1); border-radius: 4px;
+        .trend-wrapper {
+            font-size: 11.5px; font-weight: 700; text-align: center;
+            padding: 8px 10px; background: var(--bg-subtle);
+            border-radius: var(--radius-md); border: 1px solid var(--border-color);
         }
 
-        .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .history-header h4 { margin: 0; font-size: 15px; color: white; display: flex; align-items: center; gap: 8px; font-weight: 800; }
-        
-        .date-filter-container { background: rgba(0,0,0,0.2); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 14px; margin-bottom: 20px; display: flex; flex-direction: column; gap: 12px; }
-        .date-filter-row { display: flex; align-items: center; gap: 10px; }
-        .date-filter-row label { font-size: 11px; color: var(--text-muted); font-weight: 700; width: 30px; text-transform: uppercase; }
-        .date-filter-row input { flex: 1; padding: 10px 12px; font-size: 12px; }
-        
-        .btn-preset { background: rgba(255,255,255,0.05); border: 1px solid transparent; color: var(--text-main); font-size: 11px; font-weight: 600; padding: 8px 14px; border-radius: 20px; cursor: pointer; white-space: nowrap; transition: var(--transition); }
-        .btn-preset.active { background: var(--gold-glow); color: var(--gold-light); border-color: var(--border-highlight); font-weight: 700;}
-        .btn-print { background: var(--info-bg) !important; border: 1px solid rgba(59, 130, 246, 0.3) !important; color: #60a5fa !important; }
-
-        /* CHART & LEGEND */
-        .chart-wrapper { display: flex; flex-direction: column; gap: 28px; margin-bottom: 30px; display: none; }
-        .chart-container { width: 100%; height: 240px; position: relative; }
-        .custom-legend { width: 100%; display: flex; flex-direction: column; }
-        
-        .legend-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
-        @media (min-width: 400px) { .legend-grid { grid-template-columns: repeat(3, 1fr); } }
-        
-        .legend-item { 
-            display: flex; flex-direction: column; gap: 6px; 
-            padding: 12px; background: rgba(255,255,255,0.02); 
-            border: 1px solid var(--border-glass); border-radius: var(--radius-lg); 
-            cursor: pointer; transition: var(--transition); position: relative; overflow: hidden;
+        /* REKAP TAHUNAN MODAL */
+        .recap-top-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            gap: 10px; margin-bottom: 12px;
+            background: var(--bg-subtle); border: 1px solid var(--border-color);
+            border-radius: var(--radius-md); padding: 9px 12px;
         }
-        .legend-item:hover { background: rgba(255,255,255,0.05); transform: translateY(-2px); }
-        .legend-item.active { background: var(--gold-glow); border-color: var(--gold-primary); box-shadow: 0 8px 20px rgba(234, 179, 8, 0.1); }
-        .legend-item.active::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--gold-primary); }
+        .recap-summary-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+            margin-bottom: 14px;
+        }
+        .recap-stat-card {
+            background: var(--bg-subtle); border: 1px solid var(--border-color);
+            border-radius: var(--radius-md); padding: 10px 11px;
+            min-width: 0;
+        }
+        .recap-stat-card.full {
+            grid-column: 1 / -1; background: #fffbeb; border-color: #fde68a;
+            display: flex; justify-content: space-between; align-items: center; gap: 8px;
+        }
+        .recap-stat-label { font-size: 10.5px; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 2px; }
+        .recap-stat-val { font-size: 13.5px; font-weight: 800; white-space: nowrap; }
+
+        .recap-table-wrap {
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            overflow-x: auto;
+            background: #ffffff;
+        }
+        .recap-month-table {
+            width: 100%; border-collapse: collapse; font-size: 11px;
+        }
+        .recap-month-table th {
+            background: #f1f5f9; color: var(--text-muted);
+            font-size: 10px; font-weight: 800; text-transform: uppercase;
+            padding: 8px 6px; border-bottom: 1px solid var(--border-color);
+            text-align: left; white-space: nowrap;
+        }
+        .recap-month-table td {
+            padding: 7px 6px; border-bottom: 1px solid #f1f5f9;
+            font-weight: 700; color: var(--text-main); white-space: nowrap;
+        }
+        .recap-month-table tbody tr.has-activity { background: #fafdff; }
+        .recap-month-table tbody tr:last-child td { border-bottom: none; }
+        .recap-month-table tfoot td {
+            background: #f8fafc;
+            border-top: 2px solid var(--border-color);
+            padding: 8px 6px;
+            font-weight: 800;
+            color: var(--text-main);
+            white-space: nowrap;
+        }
+        .recap-month-table td.num,
+        .recap-month-table th.num,
+        .recap-month-table tfoot td.num { text-align: right; }
+
+        /* INPUT NOMINAL & WAKTU */
+        .form-label { font-size: 12px; color: var(--text-main); font-weight: 700; margin-bottom: 6px; display: block; }
+        .rp-input-group {
+            display: flex; align-items: stretch;
+            border: 1px solid var(--border-color); border-radius: var(--radius-md);
+            overflow: hidden; background: #ffffff; transition: var(--transition);
+        }
+        .rp-input-group:focus-within { border-color: var(--brand-indigo); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12); }
+        .rp-prefix {
+            background: var(--success-bg); color: var(--success);
+            font-weight: 800; font-size: 15px; padding: 0 14px;
+            display: flex; align-items: center; justify-content: center;
+            border-right: 1px solid var(--border-color);
+        }
+        .rp-input-field {
+            border: none; outline: none; padding: 12px 14px;
+            font-size: 18px; font-weight: 800; color: var(--text-main);
+            width: 100%; background: transparent;
+        }
+
+        .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+        .form-control {
+            background: #ffffff; border: 1px solid var(--border-color);
+            color: var(--text-main); padding: 10px 12px; border-radius: var(--radius-md);
+            font-size: 13px; font-weight: 700; outline: none; width: 100%;
+            transition: var(--transition);
+        }
+        .form-control:focus { border-color: var(--brand-indigo); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12); }
+
+        .dt-picker-trigger {
+            background: #ffffff; border: 1px solid var(--border-color);
+            color: var(--text-main); padding: 10px 12px; border-radius: var(--radius-md);
+            font-size: 12px; font-weight: 700; width: 100%;
+            display: flex; justify-content: space-between; align-items: center;
+            cursor: pointer; transition: var(--transition); text-align: left;
+        }
+        .dt-picker-trigger:hover { border-color: #94a3b8; background: var(--bg-subtle); }
+
+        /* TRIGGER POPUP KATEGORI & KETERANGAN */
+        .popup-launcher-btn {
+            width: 100%; background: var(--bg-subtle);
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 13px 14px;
+            display: flex; justify-content: space-between; align-items: center;
+            gap: 10px; cursor: pointer; transition: var(--transition);
+            text-align: left;
+        }
+        .popup-launcher-btn:hover {
+            border-color: var(--brand-indigo);
+            background: #eef2ff;
+        }
+        .launcher-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+        .launcher-cat { font-size: 13px; font-weight: 800; color: var(--text-main); }
+        .launcher-desc {
+            font-size: 12px; font-weight: 600; color: var(--text-muted);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .launcher-badge {
+            background: linear-gradient(135deg, #0f172a 0%, #334155 100%); color: #ffffff;
+            font-size: 11px; font-weight: 700; padding: 6px 12px;
+            border-radius: 999px; white-space: nowrap; flex-shrink: 0;
+        }
+
+        /* GRID KATEGORI CHIPS */
+        .category-chip-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+            margin-bottom: 14px;
+        }
+        .cat-chip {
+            background: #ffffff; border: 1px solid var(--border-color);
+            border-radius: var(--radius-md); padding: 10px 12px;
+            font-size: 12px; font-weight: 600; color: var(--text-main);
+            text-align: left; cursor: pointer; transition: var(--transition);
+            display: flex; align-items: center; gap: 6px;
+        }
+        .cat-chip:hover { background: var(--bg-subtle); border-color: #cbd5e1; }
+        .cat-chip.active {
+            background: #fffbeb; border-color: var(--accent-primary);
+            color: var(--accent-hover); font-weight: 700;
+            box-shadow: 0 2px 6px rgba(217, 119, 6, 0.12);
+        }
+        .cat-chip-add {
+            border-style: dashed; color: var(--accent-primary); font-weight: 700;
+        }
+
+        /* MODAL GOOGLE SHEETS */
+        .gs-status-box {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 11px 13px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .gs-status-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: #16a34a; flex-shrink: 0;
+        }
+        .gs-status-dot.off { background: #94a3b8; }
+        .gs-helper-text {
+            font-size: 12px; color: var(--text-muted); line-height: 1.5;
+            margin: 0 0 14px 0;
+        }
+        .gs-btn-row {
+            display: grid; grid-template-columns: 1.25fr 1fr; gap: 8px;
+            margin-bottom: 16px;
+        }
+        .btn-gs-primary {
+            background: #2563eb; color: #ffffff; border: none;
+            padding: 11px 12px; border-radius: var(--radius-md);
+            font-size: 12px; font-weight: 700; cursor: pointer;
+            transition: var(--transition);
+        }
+        .btn-gs-primary:hover { background: #1d4ed8; }
+        .btn-gs-secondary {
+            background: #ffffff; color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 11px 12px; border-radius: var(--radius-md);
+            font-size: 12px; font-weight: 700; cursor: pointer;
+            transition: var(--transition);
+        }
+        .btn-gs-secondary:hover { background: var(--bg-subtle); border-color: #cbd5e1; }
+        .gs-code-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 8px;
+        }
+        .btn-copy-code {
+            background: #ffffff; color: var(--text-main);
+            border: 1px solid var(--border-color); border-radius: 8px;
+            padding: 5px 10px; font-size: 11px; font-weight: 700;
+            cursor: pointer; transition: var(--transition);
+        }
+        .btn-copy-code:hover { background: var(--bg-subtle); }
+        .gs-code-block {
+            background: #0f172a; color: #e2e8f0;
+            border-radius: var(--radius-md); padding: 12px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 11px; line-height: 1.5;
+            max-height: 210px; overflow: auto; margin: 0;
+            white-space: pre;
+        }
+
+        /* MODAL SETEL TANGGAL & WAKTU */
+        .wheel-modal-card {
+            background: #1e2022;
+            color: #f1f5f9;
+            border: 1px solid #334155;
+            border-radius: 22px;
+            padding: 18px;
+            width: 100%;
+            max-width: 390px;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+        }
+        .wheel-modal-header {
+            display: flex; justify-content: space-between; align-items: center;
+            gap: 8px; margin-bottom: 12px;
+        }
+        .wheel-modal-title {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+        .picker-cal-box {
+            background: #26292d;
+            border: 1px solid #383e46;
+            border-radius: 14px;
+            padding: 11px;
+            margin-bottom: 14px;
+        }
+        .picker-cal-nav {
+            display: flex; justify-content: space-between; align-items: center;
+            gap: 8px; margin-bottom: 10px;
+        }
+        .picker-cal-title {
+            font-size: 13px; font-weight: 800; color: #f8fafc;
+            text-align: center;
+        }
+        .picker-cal-arrow {
+            background: #33383f; color: #f1f5f9;
+            border: 1px solid #475569; border-radius: 8px;
+            width: 30px; height: 30px; font-size: 15px; font-weight: 700;
+            cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+        }
+        .picker-cal-arrow:hover { background: #475569; }
+        .picker-cal-today-btn {
+            background: rgba(147, 197, 253, 0.14); color: #93c5fd;
+            border: 1px solid rgba(147, 197, 253, 0.35); border-radius: 8px;
+            padding: 5px 9px; font-size: 11px; font-weight: 800;
+            cursor: pointer; white-space: nowrap;
+        }
+        .picker-cal-weekdays {
+            display: grid; grid-template-columns: repeat(7, 1fr);
+            gap: 3px; text-align: center; margin-bottom: 5px;
+        }
+        .picker-cal-wd { font-size: 10px; font-weight: 800; color: #94a3b8; }
+        .picker-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+        .picker-cal-empty { height: 32px; }
+        .picker-cal-day {
+            height: 32px; border-radius: 8px;
+            border: 1px solid transparent;
+            background: transparent; color: #e2e8f0;
+            font-size: 12px; font-weight: 700;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: all 0.12s ease;
+        }
+        .picker-cal-day:hover { background: rgba(255, 255, 255, 0.1); }
+        .picker-cal-day.is-today { border-color: #60a5fa; color: #93c5fd; }
+        .picker-cal-day.is-selected {
+            background: #3b82f6; color: #ffffff; font-weight: 800;
+            border-color: #60a5fa;
+        }
+
+        .wheel-time-caption {
+            font-size: 11px; font-weight: 700; color: #94a3b8;
+            text-align: center; margin-bottom: 6px;
+        }
+        .wheel-row.time-row {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            max-width: 220px;
+            margin: 0 auto 14px auto;
+        }
+        .wheel-col { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+        .wheel-item {
+            width: 100%; text-align: center; padding: 6px 4px;
+            font-size: 13px; font-weight: 600; color: #94a3b8;
+            background: transparent; border: none; cursor: pointer;
+            border-radius: 8px; transition: all 0.15s ease;
+        }
+        .wheel-item:hover { background: rgba(255,255,255,0.06); color: #e2e8f0; }
+        .wheel-item.active {
+            color: #ffffff; font-size: 16px; font-weight: 800;
+            border-top: 1px solid #64748b; border-bottom: 1px solid #64748b;
+            border-radius: 0; padding: 7px 4px;
+        }
+        .wheel-dot { font-size: 18px; font-weight: 800; color: #ffffff; padding: 0 6px; }
+        .wheel-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 6px; }
+        .wheel-btn {
+            background: transparent; border: none; color: #e2e8f0;
+            font-size: 12px; font-weight: 800; letter-spacing: 0.6px;
+            padding: 8px 10px; border-radius: 8px; cursor: pointer; text-transform: uppercase;
+        }
+        .wheel-btn:hover { background: rgba(255,255,255,0.08); }
+        .wheel-btn.primary { color: #93c5fd; }
+        .wheel-right-actions { display: flex; gap: 8px; }
+
+        /* TOMBOL SIMPAN UTAMA */
+        .btn-primary-submit {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: #ffffff; border: none;
+            padding: 15px; border-radius: var(--radius-lg);
+            font-weight: 800; font-size: 14px; width: 100%;
+            cursor: pointer; transition: var(--transition);
+            box-shadow: 0 8px 18px rgba(220, 38, 38, 0.24);
+            margin-top: 16px;
+            letter-spacing: 0.2px;
+        }
+        .btn-primary-submit:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(220, 38, 38, 0.3); }
+        .btn-primary-submit:active { transform: scale(0.98); }
+
+        /* FILTER BULANAN & PDF BAR */
+        .monthly-filter-header {
+            display: flex; justify-content: space-between; align-items: center;
+            gap: 8px; margin-bottom: 12px;
+        }
+        .monthly-filter-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: #eef2ff; color: #3730a3;
+            border: 1px solid #c7d2fe; border-radius: 999px;
+            padding: 5px 12px; font-size: 11.5px; font-weight: 800;
+        }
+        .btn-pdf-modern {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            border: none; color: #ffffff;
+            font-size: 11.5px; font-weight: 700;
+            padding: 8px 14px; border-radius: 999px; cursor: pointer;
+            white-space: nowrap; transition: var(--transition);
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.14);
+            display: inline-flex; align-items: center; gap: 5px;
+        }
+        .btn-pdf-modern:hover { transform: translateY(-1px); opacity: 0.96; }
+        .month-picker-row {
+            display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 8px;
+        }
+
+        /* KALENDER RIWAYAT INTERAKTIF */
+        .calendar-box {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+        .cal-top-title {
+            font-size: 13px; font-weight: 800; color: var(--text-main);
+            margin: 0 0 4px 0; display: flex; align-items: center; gap: 6px;
+        }
+        .cal-stats-line {
+            font-size: 11px; color: var(--text-muted); font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .cal-toolbar {
+            display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;
+        }
+        .cal-btn {
+            background: #ffffff; border: 1px solid var(--border-color);
+            color: var(--text-main); font-size: 11px; font-weight: 700;
+            padding: 6px 12px; border-radius: 999px; cursor: pointer;
+            transition: var(--transition);
+        }
+        .cal-btn:hover { border-color: #cbd5e1; background: #f1f5f9; }
+        .cal-btn.active-mode {
+            background: var(--bg-header); color: #ffffff; border-color: var(--bg-header);
+        }
+        .cal-legend {
+            display: flex; flex-wrap: wrap; gap: 10px;
+            font-size: 10px; font-weight: 700; color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+        .cal-legend-item { display: flex; align-items: center; gap: 4px; }
+        .cal-dot-green { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; }
+        .cal-sq-red { width: 8px; height: 8px; border-radius: 2px; border: 1.5px solid #dc2626; background: #fef2f2; }
+        .cal-sq-gray { width: 8px; height: 8px; border-radius: 2px; border: 1px solid #cbd5e1; background: #ffffff; }
+
+        .cal-weekdays {
+            display: grid; grid-template-columns: repeat(7, 1fr);
+            gap: 4px; text-align: center; margin-bottom: 6px;
+        }
+        .cal-wd { font-size: 10px; font-weight: 800; color: var(--text-muted); }
+
+        .cal-days-grid {
+            display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px;
+        }
+        .cal-day-empty { aspect-ratio: 1 / 1.05; }
+        .cal-day-cell {
+            aspect-ratio: 1 / 1.05;
+            border-radius: 11px;
+            border: 1px solid var(--border-color);
+            background: #ffffff;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            cursor: pointer; transition: var(--transition);
+            padding: 2px; position: relative;
+        }
+        .cal-day-cell:hover { border-color: #94a3b8; transform: translateY(-1px); }
+        .cal-day-cell.has-trx {
+            background: #dcfce7;
+            border-color: #86efac;
+            color: #14532d;
+        }
+        .cal-day-cell.missed-day {
+            background: #fef2f2;
+            border-color: #fca5a5;
+            color: #991b1b;
+        }
+        .cal-day-cell.selected-day {
+            outline: 2.5px solid #15803d;
+            outline-offset: -1px;
+            box-shadow: 0 3px 8px rgba(21, 128, 61, 0.22);
+            font-weight: 800;
+        }
+        .cal-day-num { font-size: 12px; font-weight: 700; line-height: 1.1; }
+        .cal-day-mark { font-size: 9px; font-weight: 800; line-height: 1.1; margin-top: 2px; opacity: 0.85; }
+
+        .selected-date-banner {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+            display: flex; justify-content: space-between; align-items: center;
+            gap: 8px; margin-bottom: 12px; font-size: 12px; font-weight: 700;
+        }
+        .selected-date-text { color: var(--text-main); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .btn-show-all-dates {
+            background: var(--bg-subtle); border: 1px solid var(--border-color);
+            color: var(--text-main); font-size: 11px; font-weight: 700;
+            padding: 5px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+        }
+        .btn-show-all-dates:hover { background: #e2e8f0; }
+
+        .popup-header {
+            display: flex; justify-content: space-between; align-items: flex-start;
+            gap: 10px; padding-bottom: 12px; margin-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .popup-title { font-size: 15px; font-weight: 800; color: var(--text-main); margin: 0; }
+        .popup-subtitle { font-size: 11.5px; font-weight: 600; color: var(--text-muted); margin-top: 3px; line-height: 1.4; }
+        .btn-close-popup {
+            background: var(--danger-bg); color: var(--danger);
+            border: 1px solid #fecaca; border-radius: 999px;
+            padding: 6px 11px; font-size: 11px; font-weight: 800;
+            cursor: pointer; white-space: nowrap; transition: var(--transition);
+        }
+        .btn-close-popup:hover { background: var(--danger); color: #ffffff; }
+
+        /* CHART & LEGEND (EXPLODED SEGMENTED INFOGRAFIS) */
+        .chart-wrapper { display: flex; flex-direction: column; gap: 16px; margin-bottom: 12px; display: none; }
+        .chart-container {
+            width: 100%;
+            min-height: 270px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            padding: 10px;
+        }
+        .chart-container svg {
+            width: 100%;
+            max-width: 390px;
+            height: auto;
+            display: block;
+            overflow: visible;
+        }
+        .infographic-slice {
+            cursor: pointer;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+        }
+        .infographic-slice:hover {
+            opacity: 0.92;
+        }
         
-        .legend-header { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 2px;}
-        .legend-left { display: flex; align-items: center; gap: 6px; }
-        .legend-color { width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 8px rgba(0,0,0,0.5); }
-        .legend-label { font-size: 11px; font-weight: 700; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+        .legend-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+        .legend-item {
+            padding: 10px; background: var(--bg-subtle);
+            border: 1px solid var(--border-color); border-radius: var(--radius-md);
+            cursor: pointer; transition: var(--transition);
+        }
+        .legend-item:hover { border-color: #94a3b8; background: #ffffff; transform: translateY(-1px); }
+        .legend-item.active { background: #fffbeb; border-color: var(--accent-primary); box-shadow: 0 2px 8px rgba(217, 119, 6, 0.14); }
+        .legend-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+        .legend-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+        .legend-color { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+        .legend-label { font-size: 11px; font-weight: 700; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .legend-percent { font-size: 11px; color: var(--text-muted); font-weight: 800; }
-        
-        .legend-bar-bg { width: 100%; height: 4px; background: rgba(0,0,0,0.4); border-radius: 2px; overflow: hidden; margin-top: 2px; }
-        .legend-bar-fill { height: 100%; border-radius: 2px; transition: width 1s ease-in-out; }
-        .legend-amount { font-size: 13px; font-weight: 800; color: var(--danger); text-align: left; display: block; margin-top: 4px; }
-        
-        .filter-indicator { background: var(--danger-bg); border: 1px solid rgba(239, 68, 68, 0.3); padding: 12px 16px; border-radius: var(--radius-md); display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; display: none; }
-        .filter-indicator span { font-size: 12px; color: #f8fafc; font-weight: 600; }
-        .btn-reset-filter { background: var(--danger); color: white; border: none; padding: 6px 12px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; transition: var(--transition);}
-        .btn-reset-filter:active { transform: scale(0.95); }
+        .legend-bar-bg { width: 100%; height: 4px; background: #e2e8f0; border-radius: 2px; overflow: hidden; margin: 4px 0; }
+        .legend-bar-fill { height: 100%; border-radius: 2px; }
+        .legend-amount { font-size: 12px; font-weight: 800; color: var(--danger); }
 
-        /* HISTORY LIST */
-        .day-group { margin-bottom: 20px; }
-        .day-header { font-size: 12px; font-weight: 700; color: var(--text-muted); border-bottom: 1px solid var(--border-glass); padding-bottom: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; letter-spacing: 0.5px; }
-        .empty-day-row { padding: 12px; font-size: 12px; color: var(--text-subtle); font-style: italic; text-align: center; background: rgba(0,0,0,0.1); border-radius: var(--radius-md);}
-        .empty-day-group { display: none; }
-
-        .history-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px;}
-        .history-item { 
-            padding: 16px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-glass);
-            border-radius: var(--radius-lg); display: flex; justify-content: space-between; align-items: center; 
-            transition: var(--transition); position: relative; overflow: hidden;
+        /* RIWAYAT LIST */
+        .day-group { margin-bottom: 14px; }
+        .day-header {
+            font-size: 12px; font-weight: 700; color: var(--text-muted);
+            padding-bottom: 6px; margin-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex; justify-content: space-between;
         }
-        .history-item:hover { background: rgba(255,255,255,0.04); }
+        .empty-day-row { padding: 14px; font-size: 12px; color: var(--text-subtle); text-align: center; background: var(--bg-subtle); border-radius: var(--radius-md); }
+
+        .history-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+        .history-item {
+            padding: 12px 14px; background: var(--bg-subtle);
+            border: 1px solid var(--border-color); border-radius: var(--radius-md);
+            display: flex; justify-content: space-between; align-items: center;
+            position: relative; overflow: hidden;
+        }
         .history-item::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
         .history-item.type-in::before { background: var(--success); }
         .history-item.type-out::before { background: var(--danger); }
-        
-        .hist-info { flex: 1; display: flex; flex-direction: column; gap: 6px; padding-left: 8px; }
-        .hist-top-row { display: flex; justify-content: space-between; align-items: flex-start; }
-        .hist-desc { font-size: 14px; color: var(--text-main); font-weight: 700; line-height: 1.3;}
-        
-        .hist-amt { text-align: right; font-size: 15px; font-weight: 800; white-space: nowrap; margin-left: 10px; }
+
+        .hist-info { flex: 1; padding-left: 6px; }
+        .hist-top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+        .hist-desc { font-size: 13px; color: var(--text-main); font-weight: 700; }
+        .hist-amt { font-size: 14px; font-weight: 800; white-space: nowrap; }
         .hist-amt.in { color: var(--success); }
         .hist-amt.out { color: var(--text-main); }
-        
-        .hist-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
-        .badges { display: flex; gap: 6px; flex-wrap: wrap; }
-        .badge { font-size: 9px; padding: 4px 8px; border-radius: 6px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;}
-        
-        .badge-kategori { background: rgba(234, 179, 8, 0.15); color: var(--gold-light); border: 1px solid rgba(234, 179, 8, 0.2); }
-        
-        .hist-actions { display: flex; align-items: center; gap: 10px; }
+
+        .hist-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+        .badge-kategori {
+            font-size: 10px; padding: 3px 8px; border-radius: 6px; font-weight: 700;
+            background: #ffffff; color: var(--text-muted); border: 1px solid var(--border-color);
+        }
+        .hist-actions { display: flex; align-items: center; gap: 8px; }
         .hist-time { font-size: 11px; color: var(--text-subtle); font-weight: 600; }
-        .btn-edit-trx { background: transparent; border: none; color: var(--gold-light); font-size: 12px; font-weight: 600; padding: 4px; cursor: pointer; opacity: 0.8;}
-        .btn-edit-trx:hover { opacity: 1; }
+        .btn-edit-trx { background: #ffffff; border: 1px solid var(--border-color); border-radius: 6px; padding: 3px 7px; font-size: 11px; cursor: pointer; }
 
         /* MODALS & TOAST */
-        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 1000; justify-content: center; align-items: flex-end; opacity: 0; transition: opacity 0.3s ease; padding: 16px; }
+        .modal-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px);
+            z-index: 1000; justify-content: center; align-items: flex-end;
+            opacity: 0; transition: opacity 0.25s ease; padding: 14px;
+        }
         .modal-overlay.show { opacity: 1; }
-        .modal-overlay.show .modal-content { transform: translateY(0); }
-        
-        .modal-content { background: var(--bg-surface); border: 1px solid var(--border-glass); padding: 24px; border-radius: var(--radius-xl); width: 100%; max-width: 480px; max-height: 90vh; overflow-y:auto; box-shadow: 0 -10px 40px rgba(0,0,0,0.5); transform: translateY(50px); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
-        @media (min-width: 500px) { .modal-overlay { align-items: center; } .modal-content { border-radius: var(--radius-xl); transform: scale(0.95); } .modal-overlay.show .modal-content { transform: scale(1); } }
-        
-        .modal-actions { display: flex; gap: 10px; margin-top: 24px; }
-        .btn-modal-save { background: var(--gold-gradient); color: #050b14; border: none; padding: 14px; border-radius: var(--radius-md); flex: 1; font-weight: 800; font-size: 13px; cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px;}
-        .btn-modal-cancel { background: rgba(255,255,255,0.05); color: white; border: 1px solid var(--border-glass); padding: 14px; border-radius: var(--radius-md); flex: 1; font-weight: 600; font-size: 13px; cursor: pointer; }
-        .btn-modal-delete { background: var(--danger-bg); color: #fca5a5; border: 1px dashed rgba(239, 68, 68, 0.4); padding: 14px; border-radius: var(--radius-md); width: 100%; margin-top: 12px; font-weight: 700; font-size: 12px; cursor: pointer; text-transform: uppercase; transition: var(--transition);}
-        .btn-modal-delete:active { background: var(--danger); color: white;}
+        .modal-content {
+            background: #ffffff; border: 1px solid var(--border-color);
+            padding: 18px; border-radius: 22px; width: 100%; max-width: 460px;
+            max-height: 88vh; overflow-y: auto; box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        @media (min-width: 500px) { .modal-overlay { align-items: center; } }
+
+        .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+        .btn-modal-save { background: var(--bg-header); color: #ffffff; border: none; padding: 12px; border-radius: var(--radius-md); flex: 1; font-weight: 700; font-size: 13px; cursor: pointer; }
+        .btn-modal-cancel { background: var(--bg-subtle); color: var(--text-main); border: 1px solid var(--border-color); padding: 12px; border-radius: var(--radius-md); flex: 1; font-weight: 700; font-size: 13px; cursor: pointer; }
+        .btn-modal-delete { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; padding: 12px; border-radius: var(--radius-md); width: 100%; margin-top: 10px; font-weight: 700; font-size: 12px; cursor: pointer; }
 
         #toast {
-            visibility: hidden; min-width: 250px; background-color: rgba(15, 23, 42, 0.95);
-            color: white; text-align: center; border-radius: 30px; padding: 14px 24px;
-            position: fixed; z-index: 10000; left: 50%; bottom: 30px; transform: translateX(-50%) translateY(20px);
-            border: 1px solid var(--border-glass); box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            opacity: 0; transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-            font-weight: 600; font-size: 13px; backdrop-filter: blur(12px);
+            visibility: hidden; min-width: 240px; background-color: var(--bg-header);
+            color: #ffffff; text-align: center; border-radius: 30px; padding: 12px 20px;
+            position: fixed; z-index: 10000; left: 50%; bottom: 24px; transform: translateX(-50%);
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25); font-weight: 700; font-size: 13px;
         }
-        #toast.show { visibility: visible; opacity: 1; transform: translateX(-50%) translateY(0); }
+        #toast.show { visibility: visible; }
 
         /* ========= PENGATURAN CETAK PDF ========= */
         @media print {
             @page { size: A4 portrait; margin: 12mm; }
             body { background: #ffffff !important; color: #0f172a !important; font-size: 11px !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-            .app-container { max-width: 100% !important; box-shadow: none !important; border: none !important; background: #ffffff !important; min-height: auto !important; margin: 0 !important; padding: 0 !important; }
-            #loading-overlay, .actions, .transaction-form-card, .date-filter-container, .filter-indicator, .modal-overlay, #toast, .btn-edit-trx { display: none !important; }
-            
-            .header { background: none !important; border-bottom: 2px solid #0f172a !important; padding: 0 0 8px 0 !important; margin-bottom: 20px !important; text-align: center !important;}
-            .header h2 { background: none !important; -webkit-text-fill-color: initial !important; color: #0f172a !important; font-size: 20px !important; font-weight: 800 !important; margin: 0 !important;}
-            
-            .total-card { background: #ffffff !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; box-shadow: none !important; margin: 0 0 20px 0 !important; padding: 16px 20px !important; border-radius: 12px !important; page-break-inside: avoid !important; break-inside: avoid !important;}
-            .active-account-info { display: flex !important; justify-content: space-between !important; align-items: center !important; margin-bottom: 12px !important; }
-            .acc-badge { background: #f1f5f9 !important; border: 1px solid #cbd5e1 !important; padding: 4px 10px !important; border-radius: 6px !important; display: inline-flex !important; align-items: center !important; gap: 6px !important; }
-            .acc-badge span { color: #64748b !important; font-size: 11px !important; font-weight: 600 !important; display: inline !important; }
-            .acc-badge strong { color: #0f172a !important; font-size: 12px !important; font-weight: 700 !important; display: inline !important; }
-            
-            .month-comparison-grid { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 16px !important; border-top: 1px solid #e2e8f0 !important; padding-top: 12px !important; }
-            .mc-label { color: #64748b !important; font-size: 11px !important; font-weight: 600 !important; display: block !important; }
-            .mc-value { font-size: 15px !important; font-weight: 800 !important; display: block !important; }
-            .mc-value.income { color: #16a34a !important; }
-            .mc-value.expense { color: #dc2626 !important; }
-            .trend-wrapper { background: #f8fafc !important; border: 1px solid #cbd5e1 !important; color: #0f172a !important; padding: 8px 12px !important; margin-top: 12px !important; font-size: 12px !important; font-weight: 700 !important; border-radius: 8px !important; text-align: center !important; }
-            
-            .chart-wrapper { display: block !important; margin-bottom: 30px !important; page-break-inside: avoid !important; break-inside: avoid !important; }
-            .chart-container { height: 240px !important; width: 100% !important; margin-bottom: 16px !important; padding-bottom: 0 !important; border-bottom: none !important; }
-            .custom-legend { width: 100% !important; }
-            .legend-grid { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 12px !important; margin-top: 0 !important; }
-            .legend-item { background: #ffffff !important; border: 1px solid #cbd5e1 !important; padding: 12px !important; border-radius: 12px !important; box-shadow: none !important; display: flex !important; flex-direction: column !important; gap: 6px !important; page-break-inside: avoid !important; break-inside: avoid !important; }
-            .legend-header { display: flex !important; justify-content: space-between !important; align-items: center !important; width: 100% !important; margin-bottom: 2px !important;}
-            .legend-left { display: flex !important; align-items: center !important; gap: 6px !important; min-width: 0 !important; flex: 1 !important; }
-            .legend-color { width: 10px !important; height: 10px !important; border-radius: 50% !important; flex-shrink: 0 !important; }
-            .legend-label { color: #0f172a !important; font-size: 11px !important; font-weight: 700 !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
-            .legend-percent { color: #64748b !important; font-size: 11px !important; font-weight: 800 !important; flex-shrink: 0 !important; margin-left: 2px !important; }
-            .legend-amount { color: #dc2626 !important; font-size: 13px !important; font-weight: 800 !important; margin-top: 4px !important; text-align: left !important; display: block !important; }
-            .legend-bar-bg { background: #e2e8f0 !important; height: 4px !important; border-radius: 2px !important; overflow: hidden !important; }
-            .legend-bar-fill { filter: none !important; height: 100% !important; }
-
-            .history-section { background: transparent !important; box-shadow: none !important; border: none !important; padding: 0 !important; }
-            .history-header h4 { display: none !important; }
-            
-            #history-container { page-break-before: always !important; break-before: page !important; padding-top: 10px !important; }
-            
-            .print-history-table {
-                width: 100% !important;
-                border-collapse: collapse !important;
-                font-size: 11px !important;
+            .app-container { max-width: 100% !important; box-shadow: none !important; border: none !important; margin: 0 !important; padding: 0 !important; }
+            .no-print, .modal-overlay, #toast, .btn-edit-trx { display: none !important; }
+            .top-navbar { background: #ffffff !important; color: #0f172a !important; border-bottom: 2px solid #0f172a !important; padding: 0 0 10px 0 !important; position: static !important; }
+            .brand-title { color: #0f172a !important; font-size: 18px !important; }
+            .brand-subtitle { color: #475569 !important; }
+            .clean-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; page-break-inside: avoid !important; }
+            .chart-wrapper { display: flex !important; flex-direction: column !important; gap: 12px !important; page-break-inside: avoid !important; }
+            .chart-container {
+                background: #ffffff !important;
+                border: none !important;
+                padding: 4px 0 !important;
+                min-height: auto !important;
             }
-            .print-history-table th {
-                background-color: #f1f5f9 !important;
-                color: #0f172a !important;
-                font-weight: 800 !important;
-                text-align: left !important;
-                padding: 8px !important;
-                border: 1px solid #cbd5e1 !important;
-            }
-            .print-history-table td {
-                padding: 6px 8px !important;
-                border: 1px solid #cbd5e1 !important;
-                color: #1e293b !important;
-                vertical-align: middle !important;
-            }
-            .print-history-table tr {
-                page-break-inside: avoid !important;
-                break-inside: avoid !important;
-            }
+            .chart-container svg { max-width: 340px !important; }
+            .custom-legend { display: block !important; width: 100% !important; }
+            .legend-grid { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 8px !important; }
+            .legend-item { background: #f8fafc !important; border: 1px solid #cbd5e1 !important; padding: 8px 10px !important; }
+            #history-container { display: block !important; page-break-before: always !important; }
+            .print-history-table { width: 100% !important; border-collapse: collapse !important; font-size: 11px !important; }
+            .print-history-table th { background-color: #f1f5f9 !important; color: #0f172a !important; font-weight: 800 !important; text-align: left !important; padding: 8px !important; border: 1px solid #cbd5e1 !important; }
+            .print-history-table td { padding: 6px 8px !important; border: 1px solid #cbd5e1 !important; color: #1e293b !important; }
             .print-history-table .hist-amt.in { color: #16a34a !important; font-weight: 800 !important; }
             .print-history-table .hist-amt.out { color: #dc2626 !important; font-weight: 800 !important; }
         }
@@ -427,142 +840,127 @@
 <body>
 
 <div class="app-container">
-    <div id="loading-overlay">
-        <div class="spinner"></div>
-        <span>Memuat Data Juragan...</span>
-    </div>
-    
-    <div class="header">
-        <h2>👑 Keuangan Juragan</h2>
-    </div>
-
-    <!-- PANEL SALDO UTAMA -->
-    <div class="total-card">
-        <div class="active-account-info">
-            <div class="acc-badge">
-                <span>💳 AKUN:</span>
-                <strong id="active-acc-name">-</strong>
+    <!-- HEADER BAR -->
+    <header class="top-navbar">
+        <div class="brand-box">
+            <div class="brand-icon">Rp</div>
+            <div>
+                <h1 class="brand-title">Buku Keuangan Juragan</h1>
+                <p class="brand-subtitle">Log Kas Harian & Laporan Periodik</p>
             </div>
         </div>
-        
-        <div class="balance-stack">
-            <!-- SLOT 1: Keseluruhan Pertahun -->
-            <div class="balance-slot">
-                <strong id="year-balance-val" class="balance-val neutral">Rp 0</strong>
-                <div class="balance-slot-right">
-                    <select id="year-filter" class="period-select" onchange="updateBalanceCard()"></select>
-                </div>
+        <button type="button" class="sheet-badge" id="header-sheet-badge" onclick="openGoogleSheetsModal()">
+            <span class="sheet-dot"></span>
+            <span id="header-sheet-label">Google Sheets</span>
+        </button>
+    </header>
+
+    <div class="main-content">
+        <!-- CARD 1: AKUN & RINGKASAN SALDO -->
+        <div class="clean-card">
+            <div class="card-section-header">
+                <h2 class="card-section-title">1. Akun & Ringkasan Saldo</h2>
+                <span class="pill-counter" id="active-acc-name">-</span>
             </div>
 
-            <!-- SLOT 2: Bulan Sebelumnya -->
-            <div class="balance-slot">
-                <strong id="prev-month-balance-val" class="balance-val neutral">Rp 0</strong>
-                <div class="balance-slot-right">
-                    <select id="prev-month-filter" class="period-select" onchange="updateBalanceCard()">
-                        <option value="0">JANUARI</option>
-                        <option value="1">FEBRUARI</option>
-                        <option value="2">MARET</option>
-                        <option value="3">APRIL</option>
-                        <option value="4">MEI</option>
-                        <option value="5">JUNI</option>
-                        <option value="6">JULI</option>
-                        <option value="7">AGUSTUS</option>
-                        <option value="8">SEPTEMBER</option>
-                        <option value="9">OKTOBER</option>
-                        <option value="10">NOVEMBER</option>
-                        <option value="11">DESEMBER</option>
+            <div class="account-bar no-print">
+                <select class="account-selector" id="account-selector" onchange="resetFilterAndRender()"></select>
+                <button class="btn-icon-action" onclick="openEditModal()" title="Kelola Akun">⚙️</button>
+                <button class="btn-icon-action btn-trf" onclick="openTransferModal()">🔄 Trf</button>
+                <button class="btn-icon-action btn-new" onclick="addNewAccount()">+ Akun</button>
+            </div>
+
+            <div class="balance-hero">
+                <div>
+                    <div class="balance-hero-top">
+                        <span class="balance-sub-label">Saldo Bersih</span>
+                        <span id="dynamic-period-label" class="period-pill">PERIODE</span>
+                    </div>
+                    <strong id="primary-month-balance-val" class="balance-val neutral">Rp 0</strong>
+                </div>
+                <button type="button" class="btn-recap-year no-print" onclick="openAnnualRecapModal()">📊 Rekap Tahunan</button>
+            </div>
+
+            <div class="cashflow-row">
+                <div class="cashflow-box">
+                    <span class="mc-label">Pemasukan</span>
+                    <strong class="mc-value income" id="val-income-month">Rp 0</strong>
+                </div>
+                <div class="cashflow-box">
+                    <span class="mc-label">Pengeluaran</span>
+                    <strong class="mc-value expense" id="val-expense-month">Rp 0</strong>
+                </div>
+            </div>
+            <div class="trend-wrapper" id="trend-display"></div>
+        </div>
+
+        <!-- KARTU TERPADU: 2. NOMINAL & JENIS + 3. KATEGORI & KETERANGAN + SIMPAN -->
+        <div class="clean-card no-print">
+            <div class="card-section-header">
+                <h2 class="card-section-title">2. Nominal & Jenis Transaksi</h2>
+            </div>
+
+            <div class="form-grid-2">
+                <div>
+                    <label class="form-label">Jenis Transaksi</label>
+                    <select class="form-control" id="input-type" onchange="toggleFormFields('input-type', 'input-category')">
+                        <option value="out">📉 Pengeluaran</option>
+                        <option value="in">📈 Pemasukan</option>
                     </select>
                 </div>
-            </div>
-
-            <!-- SLOT 3 (Dulu Merah): Mengikuti Filter Riwayat di Bawah -->
-            <div class="balance-slot" style="border-color: var(--gold-primary); background: rgba(234, 179, 8, 0.05);">
-                <strong id="primary-month-balance-val" class="balance-val neutral">Rp 0</strong>
-                <div class="balance-slot-right">
-                    <!-- Label ini akan otomatis berubah teksnya sesuai filter riwayat -->
-                    <span id="dynamic-period-label" class="period-select" style="border: 1px solid var(--gold-primary); cursor: default; background: rgba(0,0,0,0.3);">PERIODE</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- RINGKASAN MASUK & KELUAR -->
-        <div class="month-comparison-grid">
-            <div class="mc-item">
-                <span class="mc-label" id="lbl-income">Masuk</span>
-                <strong class="mc-value income" id="val-income-month">Rp 0</strong>
-            </div>
-            <div class="mc-item" style="text-align: right; align-items: flex-end;">
-                <span class="mc-label" id="lbl-expense">Keluar</span>
-                <strong class="mc-value expense" id="val-expense-month">Rp 0</strong>
-            </div>
-        </div>
-        <div class="trend-wrapper" id="trend-display"></div>
-    </div>
-
-    <!-- TOMBOL AKSI -->
-    <div class="actions">
-        <select class="account-selector" id="account-selector" onchange="resetFilterAndRender()"></select>
-        <button class="btn-action btn-edit" onclick="openEditModal()">⚙️</button>
-        <button class="btn-action btn-transfer" onclick="openTransferModal()">🔄 Trf</button>
-        <button class="btn-action btn-add" onclick="addNewAccount()">+ Baru</button>
-    </div>
-
-    <!-- FORM TRANSAKSI -->
-    <div class="transaction-form-card">
-        <h3>⚡ Catat Transaksi</h3>
-        <div class="form-grid">
-            <div class="form-group">
-                <label class="form-label">Jenis Trx</label>
-                <select class="form-control" id="input-type" onchange="toggleFormFields('input-type', 'input-category')">
-                    <option value="out">📉 Pengeluaran</option>
-                    <option value="in">📈 Pemasukan</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label class="form-label">Waktu</label>
-                <input type="datetime-local" class="form-control" id="input-datetime">
-            </div>
-            
-            <div class="form-group full-width">
-                <label class="form-label">Nominal</label>
-                <div class="input-amount-wrapper">
-                    <span class="input-amount-prefix">Rp</span>
-                    <input type="text" inputmode="numeric" class="form-control" id="input-amount" placeholder="0" oninput="formatCurrencyInput(this)">
+                <div>
+                    <label class="form-label">Waktu Catat</label>
+                    <input type="hidden" id="input-datetime">
+                    <button type="button" class="dt-picker-trigger" onclick="openWheelDateTimeModal('input-datetime', 'dt-picker-display')">
+                        <span id="dt-picker-display">-</span>
+                        <span style="color:var(--text-muted); font-size:10px;">▾</span>
+                    </button>
                 </div>
             </div>
 
-            <div class="form-group full-width" id="group-category">
-                <label class="form-label">Kategori</label>
-                <select class="form-control" id="input-category" onchange="checkCustomOption(this, 'input-type')"></select>
+            <label class="form-label">Nominal Transaksi</label>
+            <div class="rp-input-group">
+                <span class="rp-prefix">Rp</span>
+                <input type="text" inputmode="numeric" class="rp-input-field" id="input-amount" placeholder="0" oninput="formatCurrencyInput(this)">
             </div>
-            
-            <div class="form-group full-width">
-                <label class="form-label">Keterangan Catatan</label>
-                <input type="text" class="form-control" id="input-desc" placeholder="Contoh: Beli bensin Vixion">
+
+            <hr class="unified-divider">
+
+            <div class="card-section-header">
+                <h2 class="card-section-title">3. Kategori & Keterangan</h2>
+                <span class="pill-counter" id="selected-cat-badge">-</span>
             </div>
-            <button class="btn-submit" onclick="submitTransaction()" id="btn-submit">Simpan Transaksi</button>
+
+            <select id="input-category" style="display:none;"></select>
+            <input type="hidden" id="input-desc">
+
+            <button type="button" class="popup-launcher-btn" onclick="openCategoryDescPopup()">
+                <div class="launcher-main">
+                    <span class="launcher-cat" id="launcher-cat-text">Makan & Minum</span>
+                    <span class="launcher-desc" id="launcher-desc-text">Ketuk untuk pilih kategori & isi keterangan...</span>
+                </div>
+                <span class="launcher-badge">Atur ▸</span>
+            </button>
+
+            <button class="btn-primary-submit" onclick="submitTransaction()" id="btn-submit">
+                Simpan & Kirim ke Sheet
+            </button>
         </div>
-    </div>
 
-    <!-- LAPORAN & RIWAYAT -->
-    <div class="history-section">
-        <div class="history-header">
-            <h4>📊 Laporan & Riwayat</h4>
-        </div>
-
-        <div class="date-filter-container">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px;">
-                <select id="history-mode" class="period-select" onchange="toggleHistoryFilterUI()" style="flex: 1; padding: 10px; font-size: 12px; background: rgba(0,0,0,0.4);">
-                    <option value="month">PILIHAN BULAN</option>
-                    <option value="year">PILIHAN TAHUN</option>
-                    <option value="custom">CUSTOM TGL</option> <!-- Diubah di sini -->
-                    <option value="all">SEMUA WAKTU</option>
-                </select>
-                <button class="btn-preset btn-print" onclick="printMonthlyReport()" style="margin: 0; padding: 10px 16px;">🖨 Cetak</button>
+        <!-- CARD 4: FILTER BULANAN & PDF BAR -->
+        <div class="clean-card no-print">
+            <div class="monthly-filter-header">
+                <span class="monthly-filter-badge">🗓️ Rekap Per Bulan</span>
+                <button type="button" class="btn-pdf-modern" onclick="printMonthlyReport()">📄 Cetak PDF</button>
             </div>
 
-            <div id="panel-month" style="display: flex; gap: 8px;">
-                <select id="hist-month-select" class="period-select" style="flex: 1; background: rgba(0,0,0,0.4);" onchange="applyHistoryFilter()">
+            <input type="hidden" id="history-mode" value="month">
+            <input type="hidden" id="filter-start-date">
+            <input type="hidden" id="filter-end-date">
+            <select id="hist-only-year-select" style="display:none;"></select>
+
+            <div class="month-picker-row">
+                <select id="hist-month-select" class="form-control" onchange="applyHistoryFilter()">
                     <option value="0">JANUARI</option>
                     <option value="1">FEBRUARI</option>
                     <option value="2">MARET</option>
@@ -576,67 +974,243 @@
                     <option value="10">NOVEMBER</option>
                     <option value="11">DESEMBER</option>
                 </select>
-                <select id="hist-year-select" class="period-select" style="flex: 1; background: rgba(0,0,0,0.4);" onchange="applyHistoryFilter()"></select>
-            </div>
-
-            <div id="panel-year" style="display: none; gap: 8px;">
-                <select id="hist-only-year-select" class="period-select" style="width: 100%; background: rgba(0,0,0,0.4);" onchange="applyHistoryFilter()"></select>
-            </div>
-
-            <div id="panel-custom" class="date-filter-row" style="display: none;">
-                <label>Dari</label>
-                <input type="date" id="filter-start-date" class="form-control" onchange="applyHistoryFilter()">
-                <label style="text-align: right; width:auto; margin-left:4px;">S/d</label>
-                <input type="date" id="filter-end-date" class="form-control" onchange="applyHistoryFilter()">
+                <select id="hist-year-select" class="form-control" onchange="applyHistoryFilter()"></select>
             </div>
         </div>
 
-        <div class="chart-wrapper" id="chart-wrapper">
-            <div class="chart-container" id="chart-container">
-                <canvas id="expenseChart"></canvas>
+        <!-- CARD 5: KALENDER & GRAFIK PENGELUARAN -->
+        <div class="clean-card">
+            <div class="card-section-header">
+                <h2 class="card-section-title">Grafik & Kalender Pengeluaran</h2>
             </div>
-            <div class="custom-legend" id="custom-legend"></div>
+
+            <!-- KALENDER BULANAN INTERAKTIF -->
+            <div class="calendar-box no-print" id="calendar-box">
+                <h3 class="cal-top-title" id="cal-month-heading">📅 Kalender Riwayat</h3>
+                <div class="cal-stats-line" id="cal-stats-line">Ada transaksi: 0 hr • Kosong: 0 hr • Total: 0 hr</div>
+                <div class="cal-toolbar">
+                    <button type="button" class="cal-btn" onclick="jumpToTodayInCalendar()">📍 Hari Ini</button>
+                    <button type="button" class="cal-btn" id="btn-cal-show-all" onclick="toggleShowAllDates()">🗓️ Tampilkan Semua</button>
+                </div>
+                <div class="cal-legend">
+                    <div class="cal-legend-item"><span class="cal-dot-green"></span> Ada Transaksi</div>
+                    <div class="cal-legend-item"><span class="cal-sq-red"></span> Kosong (Lewat)</div>
+                    <div class="cal-legend-item"><span class="cal-sq-gray"></span> Belum Berjalan</div>
+                </div>
+                <div class="cal-weekdays">
+                    <div class="cal-wd">MIN</div>
+                    <div class="cal-wd">SEN</div>
+                    <div class="cal-wd">SEL</div>
+                    <div class="cal-wd">RAB</div>
+                    <div class="cal-wd">KAM</div>
+                    <div class="cal-wd">JUM</div>
+                    <div class="cal-wd">SAB</div>
+                </div>
+                <div class="cal-days-grid" id="cal-days-grid"></div>
+            </div>
+
+            <!-- BANNER TANGGAL AKTIF -->
+            <div class="selected-date-banner no-print" id="selected-date-banner">
+                <div class="selected-date-text" id="selected-date-text">📌 Klik tanggal untuk buka pop-up detail</div>
+                <button type="button" class="btn-show-all-dates" id="btn-banner-toggle" onclick="toggleShowAllDates()">Tampilkan Semua</button>
+            </div>
+
+            <!-- GRAFIK LINGKARAN INFOGRAFIS & LEGENDA KATEGORI -->
+            <div class="chart-wrapper" id="chart-wrapper">
+                <div class="chart-container" id="chart-container"></div>
+                <div class="custom-legend" id="custom-legend"></div>
+            </div>
+
+            <!-- KONTAINER RIWAYAT -->
+            <div id="history-container" style="display: none;"></div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL POPUP REKAP TAHUNAN -->
+<div id="annual-recap-modal" class="modal-overlay" onclick="if(event.target === this) closeAnnualRecapModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <div class="popup-header">
+            <div>
+                <h3 class="popup-title">📊 Rekap Tahunan</h3>
+                <div class="popup-subtitle" id="recap-acc-subtitle">Ringkasan arus kas per tahun & bulanan</div>
+            </div>
+            <button type="button" class="btn-close-popup" onclick="closeAnnualRecapModal()">✕ Tutup</button>
         </div>
 
-        <div class="filter-indicator" id="filter-indicator">
-            <span>Filter Kategori: <strong id="active-filter-name" style="color:var(--gold-light);"></strong></span>
-            <button class="btn-reset-filter" onclick="clearCategoryFilter()">Tampilkan Semua</button>
+        <div class="recap-top-bar">
+            <label class="form-label" style="margin:0;">Pilih Tahun Rekap</label>
+            <select id="recap-year-select" class="form-control" style="width: auto; min-width: 135px;" onchange="renderAnnualRecapContent()"></select>
         </div>
 
-        <div id="history-container"></div>
+        <div id="recap-modal-body"></div>
+    </div>
+</div>
+
+<!-- MODAL INTEGRASI GOOGLE SHEETS -->
+<div id="google-sheets-modal" class="modal-overlay" onclick="if(event.target === this) closeGoogleSheetsModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <div class="popup-header">
+            <div>
+                <h3 class="popup-title">Integrasi Google Sheets</h3>
+                <div class="popup-subtitle">Pengaturan Web App & skrip sinkronisasi kas</div>
+            </div>
+            <button type="button" class="btn-close-popup" onclick="closeGoogleSheetsModal()">Tutup</button>
+        </div>
+
+        <div class="gs-status-box">
+            <span class="gs-status-dot" id="gs-modal-dot"></span>
+            <span id="gs-modal-status-text">Status: Terhubung ke Google Sheets</span>
+        </div>
+
+        <p class="gs-helper-text">
+            Setiap transaksi, transfer, dan akun baru dikirim ke URL Web App Google Apps Script berikut agar data tersimpan otomatis di Google Sheets.
+        </p>
+
+        <label class="form-label">URL Web App Google Apps Script</label>
+        <input type="url" class="form-control" id="gs-webhook-url" placeholder="https://script.google.com/macros/s/..../exec" style="margin-bottom: 12px;">
+
+        <div class="gs-btn-row">
+            <button type="button" class="btn-gs-primary" onclick="saveGoogleSheetsUrl()">Simpan URL & Aktifkan</button>
+            <button type="button" class="btn-gs-secondary" id="btn-sync-now" onclick="syncAllDataNow()">Sync Semua Data Sekarang</button>
+        </div>
+
+        <div class="gs-code-header">
+            <label class="form-label" style="margin:0;">Kode Google Apps Script (Code.gs):</label>
+            <button type="button" class="btn-copy-code" onclick="copyAppsScriptCode()">Salin Kode GS</button>
+        </div>
+        <pre class="gs-code-block" id="gs-code-preview"></pre>
+    </div>
+</div>
+
+<!-- MODAL POPUP DETAIL TANGGAL KALENDER -->
+<div id="date-detail-modal" class="modal-overlay" onclick="if(event.target === this) closeDatePopup()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <div class="popup-header">
+            <div>
+                <h3 class="popup-title" id="date-popup-title">📅 Detail Tanggal</h3>
+                <div class="popup-subtitle" id="date-popup-subtitle">0 transaksi</div>
+            </div>
+            <button type="button" class="btn-close-popup" onclick="closeDatePopup()">✕ Tutup</button>
+        </div>
+        <div id="date-popup-body"></div>
+    </div>
+</div>
+
+<!-- MODAL POPUP DETAIL KATEGORI GRAFIK -->
+<div id="category-detail-modal" class="modal-overlay" onclick="if(event.target === this) clearCategoryFilter()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <div class="popup-header">
+            <div>
+                <h3 class="popup-title" id="cat-popup-title">🏷️ Detail Kategori</h3>
+                <div class="popup-subtitle" id="cat-popup-subtitle">0 transaksi</div>
+            </div>
+            <button type="button" class="btn-close-popup" onclick="clearCategoryFilter()">✕ Tutup</button>
+        </div>
+        <div id="cat-popup-body"></div>
+    </div>
+</div>
+
+<!-- MODAL POPUP KATEGORI & KETERANGAN -->
+<div id="cat-desc-modal" class="modal-overlay" onclick="if(event.target === this) closeCategoryDescPopup()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <div class="card-section-header" style="margin-bottom: 12px;">
+            <h3 style="margin:0; font-size:16px; font-weight:800;">🏷️ Kategori & Keterangan</h3>
+            <span class="pill-counter" id="popup-selected-cat-badge">-</span>
+        </div>
+
+        <label class="form-label">Pilih Kategori</label>
+        <div class="category-chip-grid" id="category-chips-container"></div>
+
+        <label class="form-label">Catatan / Keterangan Tambahan</label>
+        <input type="text" class="form-control" id="popup-input-desc" placeholder="Contoh: Beli bensin Vixion, makan siang...">
+
+        <div class="modal-actions">
+            <button type="button" class="btn-modal-cancel" onclick="closeCategoryDescPopup()">Batal</button>
+            <button type="button" class="btn-modal-save" onclick="saveCategoryDescPopup()">Terapkan</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL SETEL TANGGAL & WAKTU -->
+<div id="wheel-datetime-modal" class="modal-overlay" onclick="if(event.target === this) closeWheelDateTimeModal()">
+    <div class="wheel-modal-card" onclick="event.stopPropagation()">
+        <div class="wheel-modal-header">
+            <h3 class="wheel-modal-title">Setel tanggal dan waktu</h3>
+            <span style="font-size:11.5px; font-weight:700; color:#93c5fd;" id="picker-selected-preview">-</span>
+        </div>
+
+        <div class="picker-cal-box">
+            <div class="picker-cal-nav">
+                <button type="button" class="picker-cal-arrow" onclick="shiftPickerCalendarMonth(-1)" title="Bulan Sebelumnya">‹</button>
+                <span class="picker-cal-title" id="picker-cal-month-label">-</span>
+                <div style="display:flex; align-items:center; gap:6px;">
+                    <button type="button" class="picker-cal-today-btn" onclick="jumpPickerCalendarToToday()">Hari Ini</button>
+                    <button type="button" class="picker-cal-arrow" onclick="shiftPickerCalendarMonth(1)" title="Bulan Berikutnya">›</button>
+                </div>
+            </div>
+            <div class="picker-cal-weekdays">
+                <div class="picker-cal-wd">M</div>
+                <div class="picker-cal-wd">S</div>
+                <div class="picker-cal-wd">S</div>
+                <div class="picker-cal-wd">R</div>
+                <div class="picker-cal-wd">K</div>
+                <div class="picker-cal-wd">J</div>
+                <div class="picker-cal-wd">S</div>
+            </div>
+            <div class="picker-cal-grid" id="picker-cal-grid"></div>
+        </div>
+
+        <div class="wheel-time-caption">Waktu (Jam . Menit)</div>
+        <div class="wheel-row time-row">
+            <div class="wheel-col" id="wheel-col-hour"></div>
+            <div class="wheel-dot">.</div>
+            <div class="wheel-col" id="wheel-col-minute"></div>
+        </div>
+
+        <div class="wheel-footer">
+            <button type="button" class="wheel-btn" onclick="resetWheelToNow()">SEKARANG</button>
+            <div class="wheel-right-actions">
+                <button type="button" class="wheel-btn" onclick="closeWheelDateTimeModal()">BATAL</button>
+                <button type="button" class="wheel-btn primary" onclick="applyWheelDateTime()">SETEL</button>
+            </div>
+        </div>
     </div>
 </div>
 
 <!-- MODAL TRANSFER -->
-<div id="transfer-modal" class="modal-overlay">
-    <div class="modal-content">
-        <h3 style="color: white; margin-top:0; display:flex; align-items:center; gap:10px; font-size:16px; font-weight:800;">🔄 Transfer Antar Akun</h3>
-        <div class="form-grid" style="gap:12px;">
-            <div class="form-group" style="grid-column: 1 / -1;">
+<div id="transfer-modal" class="modal-overlay" onclick="if(event.target === this) closeTransferModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <h3 style="margin-top:0; font-size:16px; font-weight:800;">🔄 Transfer Antar Akun</h3>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+            <div>
                 <label class="form-label">Dari Akun (Uang Keluar)</label>
                 <select class="form-control" id="transfer-from" onchange="updateTransferToSelect()"></select>
             </div>
-            <div class="form-group" style="grid-column: 1 / -1;">
+            <div>
                 <label class="form-label">Ke Akun (Uang Masuk)</label>
                 <select class="form-control" id="transfer-to"></select>
             </div>
-            <div class="form-group" style="grid-column: 1 / -1;">
-                <label class="form-label">Nominal (Rp)</label>
-                <div class="input-amount-wrapper">
-                    <span class="input-amount-prefix">Rp</span>
-                    <input type="text" inputmode="numeric" class="form-control" id="transfer-amount" style="font-weight:bold; font-size:18px; color:var(--gold-light); height:50px; padding-left: 42px;" oninput="formatCurrencyInput(this)">
+            <div>
+                <label class="form-label">Nominal Transfer</label>
+                <div class="rp-input-group">
+                    <span class="rp-prefix">Rp</span>
+                    <input type="text" inputmode="numeric" class="rp-input-field" id="transfer-amount" oninput="formatCurrencyInput(this)">
                 </div>
             </div>
-            <div class="form-group full-width">
+            <div>
                 <label class="form-label">Waktu</label>
-                <input type="datetime-local" class="form-control" id="transfer-datetime">
+                <input type="hidden" id="transfer-datetime">
+                <button type="button" class="dt-picker-trigger" onclick="openWheelDateTimeModal('transfer-datetime', 'transfer-dt-display')">
+                    <span id="transfer-dt-display">-</span>
+                    <span style="color:var(--text-muted); font-size:10px;">▾</span>
+                </button>
             </div>
-            <div class="form-group full-width">
+            <div>
                 <label class="form-label">Keterangan</label>
                 <input type="text" class="form-control" id="transfer-desc" placeholder="Contoh: Pindah ke tabungan">
             </div>
         </div>
-
         <div class="modal-actions">
             <button class="btn-modal-cancel" onclick="closeTransferModal()">Batal</button>
             <button class="btn-modal-save" onclick="submitTransfer()" id="btn-submit-transfer">Kirim Transfer</button>
@@ -645,17 +1219,17 @@
 </div>
 
 <!-- MODAL EDIT AKUN -->
-<div id="edit-modal" class="modal-overlay">
-    <div class="modal-content">
-        <h3 style="color: white; margin-top:0; display:flex; align-items:center; gap:10px; font-size:16px; font-weight:800;">⚙️ Kelola Akun Aktif</h3>
-        <div class="form-group" style="margin-bottom: 16px;">
+<div id="edit-modal" class="modal-overlay" onclick="if(event.target === this) closeEditModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <h3 style="margin-top:0; font-size:16px; font-weight:800;">⚙️ Kelola Akun Aktif</h3>
+        <div style="margin-bottom: 14px;">
             <label class="form-label">Nama Akun</label>
             <input type="text" class="form-control" id="edit-acc-name">
         </div>
-        <div class="form-group" style="margin-bottom: 24px;">
+        <div style="margin-bottom: 18px;">
             <label class="form-label">Saldo Awal (Rp)</label>
             <input type="number" class="form-control" id="edit-acc-balance">
-            <small style="color:var(--text-subtle); font-size:11px; margin-top:6px; display:block; line-height: 1.4;">Mengubah saldo awal akan merekalukasi ulang total saldo akhir akun ini.</small>
+            <small style="color:var(--text-muted); font-size:11px; margin-top:4px; display:block;">Mengubah saldo awal akan menghitung ulang total saldo akhir akun ini.</small>
         </div>
         <div class="modal-actions">
             <button class="btn-modal-cancel" onclick="closeEditModal()">Batal</button>
@@ -666,40 +1240,44 @@
 </div>
 
 <!-- MODAL EDIT TRANSAKSI -->
-<div id="edit-trx-modal" class="modal-overlay">
-    <div class="modal-content">
-        <h3 style="color: white; margin-top:0; display:flex; align-items:center; gap:10px; font-size:16px; font-weight:800;">✏️ Edit Transaksi</h3>
+<div id="edit-trx-modal" class="modal-overlay" onclick="if(event.target === this) closeEditTrxModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <h3 style="margin-top:0; font-size:16px; font-weight:800;">✏️ Edit Transaksi</h3>
         <input type="hidden" id="edit-trx-id">
-        
-        <div class="form-grid" style="gap:12px;">
-            <div class="form-group" style="grid-column: 1 / -1;">
-                <label class="form-label">Nominal (Rp)</label>
-                <div class="input-amount-wrapper">
-                    <span class="input-amount-prefix">Rp</span>
-                    <input type="text" inputmode="numeric" class="form-control" id="edit-trx-amount" style="font-weight:bold; font-size:18px; color:var(--gold-light); height:50px; padding-left: 42px;" oninput="formatCurrencyInput(this)">
+        <div style="display:flex; flex-direction:column; gap:12px;">
+            <div>
+                <label class="form-label">Nominal</label>
+                <div class="rp-input-group">
+                    <span class="rp-prefix">Rp</span>
+                    <input type="text" inputmode="numeric" class="rp-input-field" id="edit-trx-amount" oninput="formatCurrencyInput(this)">
                 </div>
             </div>
-            <div class="form-group">
-                <label class="form-label">Jenis</label>
-                <select class="form-control" id="edit-trx-type" onchange="toggleFormFields('edit-trx-type', 'edit-trx-category')">
-                    <option value="out">📉 Keluar</option>
-                    <option value="in">📈 Masuk</option>
-                </select>
+            <div class="form-grid-2" style="margin-bottom:0;">
+                <div>
+                    <label class="form-label">Jenis</label>
+                    <select class="form-control" id="edit-trx-type" onchange="toggleFormFields('edit-trx-type', 'edit-trx-category')">
+                        <option value="out">📉 Keluar</option>
+                        <option value="in">📈 Masuk</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label">Waktu</label>
+                    <input type="hidden" id="edit-trx-datetime">
+                    <button type="button" class="dt-picker-trigger" onclick="openWheelDateTimeModal('edit-trx-datetime', 'edit-trx-dt-display')">
+                        <span id="edit-trx-dt-display">-</span>
+                        <span style="color:var(--text-muted); font-size:10px;">▾</span>
+                    </button>
+                </div>
             </div>
-            <div class="form-group">
-                <label class="form-label">Waktu</label>
-                <input type="datetime-local" class="form-control" id="edit-trx-datetime">
-            </div>
-            <div class="form-group full-width">
+            <div>
                 <label class="form-label">Kategori</label>
                 <select class="form-control" id="edit-trx-category" onchange="checkCustomOption(this, 'edit-trx-type')"></select>
             </div>
-            <div class="form-group full-width">
+            <div>
                 <label class="form-label">Keterangan</label>
                 <input type="text" class="form-control" id="edit-trx-desc">
             </div>
         </div>
-
         <div class="modal-actions">
             <button class="btn-modal-cancel" onclick="closeEditTrxModal()">Batal</button>
             <button class="btn-modal-save" onclick="saveEditTrx()">Simpan Edit</button>
@@ -711,19 +1289,70 @@
 <div id="toast">✅ Notifikasi</div>
 
 <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbygELmzarF2FZ7qw6X_CiPAuC85qbgZr7lhxtHKlGnI-jhLw-yk-LO_U7s4oGl5Mpa4/exec";
-    
+    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbygELmzarF2FZ7qw6X_CiPAuC85qbgZr7lhxtHKlGnI-jhLw-yk-LO_U7s4oGl5Mpa4/exec";
+    const CACHE_ACCOUNTS_KEY = "juragan_accounts_cache_v1";
+    const CUSTOM_SCRIPT_URL_KEY = "juragan_gs_url_v1";
+
+    const APPS_SCRIPT_CODE = `function doGet(e) {
+  var action = (e && e.parameter && e.parameter.action) || '';
+  if (action === 'getAppData') {
+    var data = getAppDataFromSheet();
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'success', data: data }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: 'ok' }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var body = JSON.parse(e.postData.contents);
+  var action = body.action;
+  var payload = body.payload || {};
+  // Tangani aksi addTransaction, transferFund, editTransaction, deleteTransaction, addAccount, editAccount, deleteAccount
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: 'success', action: action }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    function getScriptUrl() {
+        const saved = localStorage.getItem(CUSTOM_SCRIPT_URL_KEY);
+        return (saved && saved.trim() !== '') ? saved.trim() : DEFAULT_SCRIPT_URL;
+    }
+
     let accounts = [];
-    let myChart = null;
     let activeCategoryFilter = null;
-    let isPrintMode = false; 
+    let selectedDateKey = null;
+    let isDatePopupOpen = false;
+    let showAllDatesInFilter = false;
+    let isPrintMode = false;
+    let isSyncing = false;
+
+    let tempPopupCategory = null;
+    let wheelTargetInputId = null;
+    let wheelTargetLabelId = null;
+    let wheelState = { day: 1, month: 0, year: 2026, hour: 0, minute: 0 };
+    let pickerViewMonth = 0;
+    let pickerViewYear = 2026;
 
     const MONTH_NAMES = ["JANUARI", "FEBRUARI", "MARET", "APRIL", "MEI", "JUNI", "JULI", "AGUSTUS", "SEPTEMBER", "OKTOBER", "NOVEMBER", "DESEMBER"];
+    const MONTH_CAPITAL = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+    const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+    const DAY_NAMES_ID = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 
     window.addEventListener('beforeprint', () => { isPrintMode = true; renderApp(); });
     window.addEventListener('afterprint', () => { isPrintMode = false; renderApp(); });
 
-    const chartColors = ['rgba(59, 130, 246, 0.9)', 'rgba(239, 68, 68, 0.9)', 'rgba(16, 185, 129, 0.9)', 'rgba(245, 158, 11, 0.9)', 'rgba(168, 85, 247, 0.9)', 'rgba(236, 72, 153, 0.9)', 'rgba(14, 165, 233, 0.9)'];
+    const chartColors = [
+        '#0284c7', '#ef4444', '#10b981', '#f59e0b',
+        '#06b6d4', '#8b5cf6', '#ec4899', '#14b8a6',
+        '#f97316', '#4f46e5', '#65a30d', '#9333ea'
+    ];
+
+    function getColorForIndex(index) {
+        return chartColors[index % chartColors.length];
+    }
 
     function escapeHTML(str) {
         if (!str) return '';
@@ -737,11 +1366,232 @@
     function showToast(message, isError = false) {
         const toast = document.getElementById("toast");
         toast.innerHTML = isError ? `⚠️ ${message}` : `✅ ${message}`;
-        toast.style.borderColor = isError ? "var(--danger)" : "var(--success)";
-        toast.style.color = isError ? "#fca5a5" : "#6ee7b7";
-        
+        toast.style.backgroundColor = isError ? "#dc2626" : "#0f172a";
         toast.className = "show";
         setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 3000);
+    }
+
+    function updateSyncBadgeUI() {
+        const badge = document.getElementById('header-sheet-badge');
+        const label = document.getElementById('header-sheet-label');
+        const modalDot = document.getElementById('gs-modal-dot');
+        const modalStatus = document.getElementById('gs-modal-status-text');
+        const url = getScriptUrl();
+
+        if (!badge || !label) return;
+        badge.classList.remove('disconnected', 'syncing');
+
+        if (isSyncing) {
+            badge.classList.add('syncing');
+            label.innerText = 'Sync...';
+            if (modalDot) modalDot.className = 'gs-status-dot off';
+            if (modalStatus) modalStatus.innerText = 'Status: Menyinkronkan dengan Google Sheets...';
+        } else if (!url) {
+            badge.classList.add('disconnected');
+            label.innerText = 'Google Sheets';
+            if (modalDot) modalDot.className = 'gs-status-dot off';
+            if (modalStatus) modalStatus.innerText = 'Status: Belum terhubung ke Google Sheets';
+        } else {
+            label.innerText = 'Google Sheets';
+            if (modalDot) modalDot.className = 'gs-status-dot';
+            if (modalStatus) modalStatus.innerText = 'Status: Terhubung ke Google Sheets';
+        }
+    }
+
+    function setSyncingState(state) {
+        isSyncing = state;
+        updateSyncBadgeUI();
+    }
+
+    function saveAccountsCache(data) {
+        try {
+            localStorage.setItem(CACHE_ACCOUNTS_KEY, JSON.stringify(data || []));
+        } catch (e) {}
+    }
+
+    function loadAccountsCache() {
+        try {
+            const raw = localStorage.getItem(CACHE_ACCOUNTS_KEY);
+            return raw ? JSON.parse(raw) : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    /* ========= MODAL POPUP REKAP TAHUNAN ========= */
+    function openAnnualRecapModal() {
+        const activeId = document.getElementById('account-selector').value;
+        const acc = accounts.find(a => a.id === activeId);
+        if (!acc) return showToast("Pilih akun terlebih dahulu!", true);
+
+        document.getElementById('recap-acc-subtitle').innerText = `Akun: ${acc.name} • Rincian bulanan & tahunan`;
+
+        const nowYear = new Date().getFullYear();
+        const yearSet = new Set([nowYear]);
+        if (acc.history) {
+            acc.history.forEach(t => {
+                const d = new Date(t.datetime);
+                if (!isNaN(d.getTime())) yearSet.add(d.getFullYear());
+            });
+        }
+        const sortedYears = Array.from(yearSet).sort((a, b) => b - a);
+        const selEl = document.getElementById('recap-year-select');
+        const currentHistYear = parseInt(document.getElementById('hist-year-select').value) || nowYear;
+
+        selEl.innerHTML = sortedYears.map(y => `<option value="${y}">Tahun ${y}</option>`).join('');
+        selEl.value = sortedYears.includes(currentHistYear) ? currentHistYear : nowYear;
+
+        renderAnnualRecapContent();
+        openModal('annual-recap-modal');
+    }
+
+    function closeAnnualRecapModal() {
+        closeModal('annual-recap-modal');
+    }
+
+    function renderAnnualRecapContent() {
+        const activeId = document.getElementById('account-selector').value;
+        const acc = accounts.find(a => a.id === activeId);
+        const bodyEl = document.getElementById('recap-modal-body');
+        if (!acc || !bodyEl) return;
+
+        const year = parseInt(document.getElementById('recap-year-select').value) || new Date().getFullYear();
+        const monthlyTotals = Array.from({ length: 12 }, () => ({ inc: 0, exp: 0, count: 0 }));
+
+        let yearInc = 0;
+        let yearExp = 0;
+
+        if (acc.history) {
+            acc.history.forEach(trx => {
+                const d = new Date(trx.datetime);
+                if (!isNaN(d.getTime()) && d.getFullYear() === year) {
+                    const m = d.getMonth();
+                    const amt = Number(trx.amt) || 0;
+                    monthlyTotals[m].count += 1;
+                    if (trx.type === 'in') {
+                        monthlyTotals[m].inc += amt;
+                        yearInc += amt;
+                    } else if (trx.type === 'out') {
+                        monthlyTotals[m].exp += amt;
+                        yearExp += amt;
+                    }
+                }
+            });
+        }
+
+        const yearNet = yearInc - yearExp;
+        const netClass = yearNet > 0 ? 'positive' : (yearNet < 0 ? 'negative' : 'neutral');
+        const netSign = yearNet > 0 ? '+' : (yearNet < 0 ? '-' : '');
+
+        let rowsHTML = '';
+        for (let m = 0; m < 12; m++) {
+            const mInc = monthlyTotals[m].inc;
+            const mExp = monthlyTotals[m].exp;
+            const mCount = monthlyTotals[m].count;
+            const mNet = mInc - mExp;
+            const mNetColor = mNet > 0 ? 'var(--success)' : (mNet < 0 ? 'var(--danger)' : 'var(--text-muted)');
+            const mNetPrefix = mNet > 0 ? '+' : (mNet < 0 ? '-' : '');
+            const rowClass = mCount > 0 ? 'has-activity' : '';
+
+            rowsHTML += `
+                <tr class="${rowClass}">
+                    <td>${MONTH_SHORT[m]}</td>
+                    <td class="num" style="color: ${mInc > 0 ? 'var(--success)' : 'var(--text-muted)'};">${formatRupiah(mInc)}</td>
+                    <td class="num" style="color: ${mExp > 0 ? 'var(--danger)' : 'var(--text-muted)'};">${formatRupiah(mExp)}</td>
+                    <td class="num" style="color: ${mNetColor};">${mNetPrefix}${formatRupiah(Math.abs(mNet))}</td>
+                </tr>
+            `;
+        }
+
+        bodyEl.innerHTML = `
+            <div class="recap-summary-grid">
+                <div class="recap-stat-card">
+                    <span class="recap-stat-label">Pemasukan ${year}</span>
+                    <strong class="recap-stat-val" style="color: var(--success);">${formatRupiah(yearInc)}</strong>
+                </div>
+                <div class="recap-stat-card">
+                    <span class="recap-stat-label">Pengeluaran ${year}</span>
+                    <strong class="recap-stat-val" style="color: var(--danger);">${formatRupiah(yearExp)}</strong>
+                </div>
+                <div class="recap-stat-card full">
+                    <span class="recap-stat-label" style="margin:0;">Saldo Bersih ${year}</span>
+                    <strong class="recap-stat-val balance-val ${netClass}" style="font-size:15px;">${netSign}${formatRupiah(Math.abs(yearNet))}</strong>
+                </div>
+            </div>
+            <div class="recap-table-wrap">
+                <table class="recap-month-table">
+                    <thead>
+                        <tr>
+                            <th>Bulan</th>
+                            <th class="num">Masuk</th>
+                            <th class="num">Keluar</th>
+                            <th class="num">Selisih</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rowsHTML}</tbody>
+                    <tfoot>
+                        <tr>
+                            <td>Total</td>
+                            <td class="num" style="color: var(--success);">${formatRupiah(yearInc)}</td>
+                            <td class="num" style="color: var(--danger);">${formatRupiah(yearExp)}</td>
+                            <td class="num" style="color: ${yearNet > 0 ? 'var(--success)' : (yearNet < 0 ? 'var(--danger)' : 'var(--text-main)')};">${netSign}${formatRupiah(Math.abs(yearNet))}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        `;
+    }
+
+    /* ========= MODAL GOOGLE SHEETS ========= */
+    function openGoogleSheetsModal() {
+        document.getElementById('gs-webhook-url').value = getScriptUrl();
+        document.getElementById('gs-code-preview').textContent = APPS_SCRIPT_CODE;
+        updateSyncBadgeUI();
+        openModal('google-sheets-modal');
+    }
+
+    function closeGoogleSheetsModal() {
+        closeModal('google-sheets-modal');
+    }
+
+    function saveGoogleSheetsUrl() {
+        const inputVal = document.getElementById('gs-webhook-url').value.trim();
+        if (!inputVal) {
+            localStorage.removeItem(CUSTOM_SCRIPT_URL_KEY);
+            updateSyncBadgeUI();
+            showToast("URL dikosongkan");
+            return;
+        }
+        localStorage.setItem(CUSTOM_SCRIPT_URL_KEY, inputVal);
+        updateSyncBadgeUI();
+        showToast("URL Google Sheets disimpan & diaktifkan!");
+        loadData();
+    }
+
+    function syncAllDataNow() {
+        const btn = document.getElementById('btn-sync-now');
+        const oldText = btn ? btn.innerText : '';
+        if (btn) {
+            btn.innerText = 'Menyinkronkan...';
+            btn.disabled = true;
+        }
+        loadData();
+        setTimeout(() => {
+            if (btn) {
+                btn.innerText = oldText || 'Sync Semua Data Sekarang';
+                btn.disabled = false;
+            }
+        }, 600);
+    }
+
+    function copyAppsScriptCode() {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(APPS_SCRIPT_CODE)
+                .then(() => showToast("Kode Apps Script disalin!"))
+                .catch(() => showToast("Gagal menyalin otomatis", true));
+        } else {
+            showToast("Salin manual dari blok kode");
+        }
     }
 
     function openModal(id) {
@@ -752,29 +1602,335 @@
     function closeModal(id) {
         const modal = document.getElementById(id);
         modal.classList.remove('show');
-        setTimeout(() => modal.style.display = 'none', 300);
+        setTimeout(() => modal.style.display = 'none', 250);
+    }
+
+    /* ========= SETEL TANGGAL & WAKTU ========= */
+    function formatDisplayDateTime(dtLocalStr) {
+        if (!dtLocalStr) return '-';
+        const [datePart, timePart] = dtLocalStr.split('T');
+        if (!datePart || !timePart) return dtLocalStr;
+        const [yyyy, mm, dd] = datePart.split('-');
+        const [hh, min] = timePart.split(':');
+        return `${dd}/${mm}/${yyyy}, ${hh}.${min}`;
+    }
+
+    function setDateTimeFieldValue(inputId, labelId, dtLocalStr) {
+        const inputEl = document.getElementById(inputId);
+        const labelEl = document.getElementById(labelId);
+        if (inputEl) inputEl.value = dtLocalStr;
+        if (labelEl) labelEl.innerText = formatDisplayDateTime(dtLocalStr);
+    }
+
+    function parseDateTimeLocalToState(dtLocalStr) {
+        const d = dtLocalStr ? new Date(dtLocalStr) : new Date();
+        if (isNaN(d.getTime())) {
+            const now = new Date();
+            return {
+                day: now.getDate(),
+                month: now.getMonth(),
+                year: now.getFullYear(),
+                hour: now.getHours(),
+                minute: now.getMinutes()
+            };
+        }
+        return {
+            day: d.getDate(),
+            month: d.getMonth(),
+            year: d.getFullYear(),
+            hour: d.getHours(),
+            minute: d.getMinutes()
+        };
+    }
+
+    function buildDateTimeLocalFromState(st) {
+        const maxDay = new Date(st.year, st.month + 1, 0).getDate();
+        const safeDay = Math.min(Math.max(1, st.day), maxDay);
+        const yyyy = String(st.year);
+        const mm = String(st.month + 1).padStart(2, '0');
+        const dd = String(safeDay).padStart(2, '0');
+        const hh = String(st.hour).padStart(2, '0');
+        const min = String(st.minute).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}T${hh}:${min}`;
+    }
+
+    function wrapIndex(val, min, max) {
+        const span = max - min + 1;
+        return ((((val - min) % span) + span) % span) + min;
+    }
+
+    function updatePickerPreviewHeader() {
+        const previewEl = document.getElementById('picker-selected-preview');
+        if (!previewEl) return;
+        const maxDay = new Date(wheelState.year, wheelState.month + 1, 0).getDate();
+        const safeDay = Math.min(Math.max(1, wheelState.day), maxDay);
+        previewEl.innerText = `${String(safeDay).padStart(2, '0')} ${MONTH_SHORT[wheelState.month]} ${wheelState.year} • ${String(wheelState.hour).padStart(2, '0')}.${String(wheelState.minute).padStart(2, '0')}`;
+    }
+
+    function renderPickerCalendar() {
+        const monthLabelEl = document.getElementById('picker-cal-month-label');
+        const gridEl = document.getElementById('picker-cal-grid');
+        if (!monthLabelEl || !gridEl) return;
+
+        monthLabelEl.innerText = `${MONTH_CAPITAL[pickerViewMonth]} ${pickerViewYear}`;
+
+        const now = new Date();
+        const isCurrentMonthNow = (now.getFullYear() === pickerViewYear && now.getMonth() === pickerViewMonth);
+        const todayDateNum = now.getDate();
+
+        const firstWeekday = new Date(pickerViewYear, pickerViewMonth, 1).getDay();
+        const daysInMonth = new Date(pickerViewYear, pickerViewMonth + 1, 0).getDate();
+
+        let html = '';
+        for (let i = 0; i < firstWeekday; i++) {
+            html += `<div class="picker-cal-empty"></div>`;
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+            const isSelected = (wheelState.year === pickerViewYear && wheelState.month === pickerViewMonth && wheelState.day === d);
+            const isToday = isCurrentMonthNow && (todayDateNum === d);
+
+            let cls = 'picker-cal-day';
+            if (isToday) cls += ' is-today';
+            if (isSelected) cls += ' is-selected';
+
+            html += `<button type="button" class="${cls}" onclick="selectPickerCalendarDay(${pickerViewYear}, ${pickerViewMonth}, ${d})">${d}</button>`;
+        }
+        gridEl.innerHTML = html;
+        updatePickerPreviewHeader();
+    }
+
+    function selectPickerCalendarDay(y, m, d) {
+        wheelState.year = y;
+        wheelState.month = m;
+        wheelState.day = d;
+        pickerViewYear = y;
+        pickerViewMonth = m;
+        renderPickerCalendar();
+    }
+
+    function shiftPickerCalendarMonth(delta) {
+        const target = new Date(pickerViewYear, pickerViewMonth + delta, 1);
+        pickerViewYear = target.getFullYear();
+        pickerViewMonth = target.getMonth();
+        renderPickerCalendar();
+    }
+
+    function jumpPickerCalendarToToday() {
+        const now = new Date();
+        wheelState.year = now.getFullYear();
+        wheelState.month = now.getMonth();
+        wheelState.day = now.getDate();
+        pickerViewYear = now.getFullYear();
+        pickerViewMonth = now.getMonth();
+        renderPickerCalendar();
+    }
+
+    function renderWheelColumns() {
+        const hourCol = document.getElementById('wheel-col-hour');
+        const minuteCol = document.getElementById('wheel-col-minute');
+
+        const hPrev = wrapIndex(wheelState.hour - 1, 0, 23);
+        const hCurr = wheelState.hour;
+        const hNext = wrapIndex(wheelState.hour + 1, 0, 23);
+        hourCol.innerHTML = `
+            <button type="button" class="wheel-item" onclick="setWheelVal('hour', ${hPrev})">${String(hPrev).padStart(2, '0')}</button>
+            <button type="button" class="wheel-item active">${String(hCurr).padStart(2, '0')}</button>
+            <button type="button" class="wheel-item" onclick="setWheelVal('hour', ${hNext})">${String(hNext).padStart(2, '0')}</button>
+        `;
+
+        const minPrev = wrapIndex(wheelState.minute - 1, 0, 59);
+        const minCurr = wheelState.minute;
+        const minNext = wrapIndex(wheelState.minute + 1, 0, 59);
+        minuteCol.innerHTML = `
+            <button type="button" class="wheel-item" onclick="setWheelVal('minute', ${minPrev})">${String(minPrev).padStart(2, '0')}</button>
+            <button type="button" class="wheel-item active">${String(minCurr).padStart(2, '0')}</button>
+            <button type="button" class="wheel-item" onclick="setWheelVal('minute', ${minNext})">${String(minNext).padStart(2, '0')}</button>
+        `;
+
+        renderPickerCalendar();
+    }
+
+    function setWheelVal(field, val) {
+        wheelState[field] = val;
+        renderWheelColumns();
+    }
+
+    function openWheelDateTimeModal(inputId, labelId) {
+        wheelTargetInputId = inputId;
+        wheelTargetLabelId = labelId;
+        const currentVal = document.getElementById(inputId)?.value || getCurrentDateTimeLocal();
+        wheelState = parseDateTimeLocalToState(currentVal);
+        pickerViewYear = wheelState.year;
+        pickerViewMonth = wheelState.month;
+        renderWheelColumns();
+        openModal('wheel-datetime-modal');
+    }
+
+    function closeWheelDateTimeModal() {
+        closeModal('wheel-datetime-modal');
+    }
+
+    function resetWheelToNow() {
+        const now = new Date();
+        wheelState = {
+            day: now.getDate(),
+            month: now.getMonth(),
+            year: now.getFullYear(),
+            hour: now.getHours(),
+            minute: now.getMinutes()
+        };
+        pickerViewYear = now.getFullYear();
+        pickerViewMonth = now.getMonth();
+        renderWheelColumns();
+    }
+
+    function applyWheelDateTime() {
+        if (wheelTargetInputId && wheelTargetLabelId) {
+            const finalStr = buildDateTimeLocalFromState(wheelState);
+            setDateTimeFieldValue(wheelTargetInputId, wheelTargetLabelId, finalStr);
+        }
+        closeWheelDateTimeModal();
+    }
+
+    /* ========= POPUP KATEGORI & KETERANGAN ========= */
+    function resetNoteFields() {
+        const hiddenDesc = document.getElementById('input-desc');
+        const popupDesc = document.getElementById('popup-input-desc');
+        if (hiddenDesc) hiddenDesc.value = '';
+        if (popupDesc) popupDesc.value = '';
+    }
+
+    function updateCategoryLauncherDisplay() {
+        const cat = document.getElementById('input-category').value || '-';
+        const desc = document.getElementById('input-desc').value.trim();
+        const badgeEl = document.getElementById('selected-cat-badge');
+        const catTextEl = document.getElementById('launcher-cat-text');
+        const descTextEl = document.getElementById('launcher-desc-text');
+
+        if (badgeEl) badgeEl.innerText = cat;
+        if (catTextEl) catTextEl.innerText = cat;
+        if (descTextEl) {
+            descTextEl.innerText = desc ? desc : 'Ketuk untuk pilih kategori & isi keterangan...';
+        }
+    }
+
+    function openCategoryDescPopup() {
+        tempPopupCategory = document.getElementById('input-category').value;
+        document.getElementById('popup-input-desc').value = document.getElementById('input-desc').value || '';
+        renderCategoryChips();
+        openModal('cat-desc-modal');
+    }
+
+    function closeCategoryDescPopup() {
+        closeModal('cat-desc-modal');
+    }
+
+    function saveCategoryDescPopup() {
+        if (tempPopupCategory) {
+            document.getElementById('input-category').value = tempPopupCategory;
+        }
+        document.getElementById('input-desc').value = document.getElementById('popup-input-desc').value.trim();
+        updateCategoryLauncherDisplay();
+        closeCategoryDescPopup();
+    }
+
+    function selectCategoryChip(catName) {
+        const prevCat = tempPopupCategory;
+        tempPopupCategory = catName;
+        if (prevCat && prevCat !== catName) {
+            const popupDescEl = document.getElementById('popup-input-desc');
+            if (popupDescEl) popupDescEl.value = '';
+        }
+        renderCategoryChips();
+    }
+
+    function renderCategoryChips() {
+        const container = document.getElementById('category-chips-container');
+        const selectEl = document.getElementById('input-category');
+        if (!container || !selectEl) return;
+
+        const type = document.getElementById('input-type').value;
+        const categories = getCategories(type);
+        const currentSelected = tempPopupCategory || selectEl.value || categories[0];
+        tempPopupCategory = currentSelected;
+
+        let html = '';
+        categories.forEach(cat => {
+            const isActive = (cat === currentSelected);
+            html += `
+                <button type="button" class="cat-chip ${isActive ? 'active' : ''}" onclick="selectCategoryChip('${escapeHTML(cat)}')">
+                    <span>${isActive ? '✓' : '+'}</span>
+                    <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHTML(cat)}</span>
+                </button>
+            `;
+        });
+        html += `
+            <button type="button" class="cat-chip cat-chip-add" onclick="addNewCategoryViaChip('input-type')">
+                <span>+ Kategori Baru</span>
+            </button>
+        `;
+        container.innerHTML = html;
+
+        const badge = document.getElementById('popup-selected-cat-badge');
+        if (badge) badge.innerText = currentSelected;
+    }
+
+    function addNewCategoryViaChip(typeId) {
+        const newValue = prompt("Ketik kategori baru yang ingin ditambahkan:");
+        if (newValue && newValue.trim() !== '') {
+            const cleanValue = escapeHTML(newValue.trim());
+            const type = document.getElementById(typeId).value;
+
+            let localCats = [];
+            try { localCats = JSON.parse(localStorage.getItem('customCats_' + type)) || []; } catch(e){}
+            
+            if(!localCats.includes(cleanValue)) {
+                localCats.push(cleanValue);
+                localStorage.setItem('customCats_' + type, JSON.stringify(localCats));
+            }
+
+            populateSelectOptions('input-category', type);
+            tempPopupCategory = cleanValue;
+            const popupDescEl = document.getElementById('popup-input-desc');
+            if (popupDescEl) popupDescEl.value = '';
+            renderCategoryChips();
+        }
+    }
+
+    function applyLoadedAccounts(data) {
+        accounts = data || [];
+        saveAccountsCache(accounts);
+        renderSelector();
+        selectedDateKey = null;
+        isDatePopupOpen = false;
+        activeCategoryFilter = null;
+        renderApp();
+        toggleFormFields('input-type', 'input-category');
     }
 
     function loadData() {
-        document.getElementById('loading-overlay').style.display = 'flex';
-        fetch(SCRIPT_URL + '?action=getAppData')
+        const scriptUrl = getScriptUrl();
+        if (!scriptUrl) {
+            setSyncingState(false);
+            return;
+        }
+        setSyncingState(true);
+        fetch(scriptUrl + '?action=getAppData')
             .then(res => {
                 if (!res.ok) throw new Error("Gagal terhubung ke server."); 
                 return res.json();
             })
             .then(res => {
                 if(res.status === 'success') {
-                    accounts = res.data;
-                    renderSelector();
-                    renderApp();
-                    toggleFormFields('input-type', 'input-category');
+                    applyLoadedAccounts(res.data);
                 }
-                document.getElementById('loading-overlay').style.display = 'none';
+                setSyncingState(false);
             })
             .catch(err => {
                 console.error(err);
-                document.getElementById('loading-overlay').style.display = 'none';
-                showToast("Gagal memuat data dari server", true);
+                setSyncingState(false);
+                showToast("Gagal sinkronisasi dari Sheet", true);
             });
     }
 
@@ -813,45 +1969,26 @@
     }
 
     const setDefaultDateTime = () => {
-        document.getElementById('input-datetime').value = getCurrentDateTimeLocal();
+        setDateTimeFieldValue('input-datetime', 'dt-picker-display', getCurrentDateTimeLocal());
     };
 
     function toggleHistoryFilterUI() {
-        const mode = document.getElementById('history-mode').value;
-        document.getElementById('panel-month').style.display = (mode === 'month') ? 'flex' : 'none';
-        document.getElementById('panel-year').style.display = (mode === 'year') ? 'flex' : 'none';
-        document.getElementById('panel-custom').style.display = (mode === 'custom') ? 'flex' : 'none';
-        
         applyHistoryFilter();
     }
 
     function applyHistoryFilter() {
-        const mode = document.getElementById('history-mode').value;
         const startInput = document.getElementById('filter-start-date');
         const endInput = document.getElementById('filter-end-date');
 
-        if (mode === 'month') {
-            const y = parseInt(document.getElementById('hist-year-select').value);
-            const m = parseInt(document.getElementById('hist-month-select').value);
-            startInput.value = `${y}-${String(m + 1).padStart(2, '0')}-01`;
-            const lastDay = new Date(y, m + 1, 0).getDate();
-            endInput.value = `${y}-${String(m + 1).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
-            
-            // Otomatis sinkronisasi ke Slot 2 (Bulan Sebelumnya) di kartu atas
-            let prevM = m - 1;
-            if(prevM < 0) prevM = 11;
-            const prevFilter = document.getElementById('prev-month-filter');
-            if(prevFilter) prevFilter.value = prevM;
-
-        } else if (mode === 'year') {
-            const y = parseInt(document.getElementById('hist-only-year-select').value);
-            startInput.value = `${y}-01-01`;
-            endInput.value = `${y}-12-31`;
-        } else if (mode === 'all') {
-            startInput.value = '2000-01-01';
-            endInput.value = '2099-12-31';
-        }
+        const y = parseInt(document.getElementById('hist-year-select').value);
+        const m = parseInt(document.getElementById('hist-month-select').value);
+        startInput.value = `${y}-${String(m + 1).padStart(2, '0')}-01`;
+        const lastDay = new Date(y, m + 1, 0).getDate();
+        endInput.value = `${y}-${String(m + 1).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
         
+        selectedDateKey = null;
+        isDatePopupOpen = false;
+        activeCategoryFilter = null;
         resetFilterAndRender();
     }
 
@@ -893,7 +2030,7 @@
 
     function checkCustomOption(selectElement, typeId) {
         if (selectElement.value === 'add_new') {
-            const newValue = prompt("Ketik kategori baru yang ingin ditambahkan (otomatis tersimpan sebagai master):");
+            const newValue = prompt("Ketik kategori baru yang ingin ditambahkan:");
             if (newValue && newValue.trim() !== '') {
                 const cleanValue = escapeHTML(newValue.trim());
                 const type = document.getElementById(typeId).value;
@@ -926,14 +2063,22 @@
         });
         
         if(includeAddNew) {
-            opts += `<option value="add_new" style="font-weight:bold; color:var(--gold-primary);">+ Tambah Baru...</option>`;
+            opts += `<option value="add_new">+ Tambah Baru...</option>`;
         }
         
         el.innerHTML = opts;
+        if (elId === 'input-category') {
+            tempPopupCategory = el.value;
+            renderCategoryChips();
+            updateCategoryLauncherDisplay();
+        }
     }
 
     const toggleFormFields = (typeId, catId) => {
         const type = document.getElementById(typeId).value;
+        if (typeId === 'input-type') {
+            resetNoteFields();
+        }
         populateSelectOptions(catId, type);
     };
 
@@ -952,12 +2097,240 @@
     function resetFilterAndRender() { activeCategoryFilter = null; renderApp(); }
     
     function toggleCategoryFilter(label) {
-        if (activeCategoryFilter === label) activeCategoryFilter = null;
-        else activeCategoryFilter = label;
+        if (activeCategoryFilter === label) {
+            activeCategoryFilter = null;
+            closeModal('category-detail-modal');
+        } else {
+            activeCategoryFilter = label;
+            showAllDatesInFilter = false;
+            renderApp();
+            openModal('category-detail-modal');
+        }
+    }
+
+    function clearCategoryFilter() {
+        activeCategoryFilter = null;
+        closeModal('category-detail-modal');
         renderApp();
     }
 
-    function clearCategoryFilter() { activeCategoryFilter = null; renderApp(); }
+    function selectCalendarDate(dateKey) {
+        showAllDatesInFilter = false;
+        selectedDateKey = dateKey;
+        isDatePopupOpen = true;
+        renderApp();
+        openModal('date-detail-modal');
+    }
+
+    function closeDatePopup() {
+        isDatePopupOpen = false;
+        closeModal('date-detail-modal');
+        renderApp();
+    }
+
+    function toggleShowAllDates() {
+        showAllDatesInFilter = !showAllDatesInFilter;
+        if (showAllDatesInFilter) {
+            isDatePopupOpen = false;
+            closeModal('date-detail-modal');
+        }
+        renderApp();
+    }
+
+    function jumpToTodayInCalendar() {
+        const now = new Date();
+        const mSel = document.getElementById('hist-month-select');
+        const ySel = document.getElementById('hist-year-select');
+
+        showAllDatesInFilter = false;
+        mSel.value = now.getMonth();
+        if (Array.from(ySel.options).some(o => parseInt(o.value) === now.getFullYear())) {
+            ySel.value = now.getFullYear();
+        }
+        applyHistoryFilter();
+        selectedDateKey = formatDateKey(now);
+        isDatePopupOpen = true;
+        renderApp();
+        openModal('date-detail-modal');
+    }
+
+    function renderTransactionListHTML(trxList, sortAsc = false) {
+        if (!trxList || trxList.length === 0) {
+            return `<div class="empty-day-row">Tidak ada transaksi pada pilihan ini.</div>`;
+        }
+        const sorted = [...trxList].sort((a, b) => {
+            return sortAsc ? (new Date(a.datetime) - new Date(b.datetime)) : (new Date(b.datetime) - new Date(a.datetime));
+        });
+
+        let html = `<ul class="history-list">`;
+        sorted.forEach(h => {
+            const dtObj = new Date(h.datetime);
+            const timeStr = dtObj.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':');
+            const tglSingkat = dtObj.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+            const amtClass = h.type === 'in' ? 'in' : 'out';
+            const amtPrefix = h.type === 'in' ? '+' : '-';
+
+            html += `
+            <li class="history-item type-${h.type}">
+                <div class="hist-info">
+                    <div class="hist-top-row">
+                        <span class="hist-desc">${escapeHTML(h.desc)}</span>
+                        <span class="hist-amt ${amtClass}">${amtPrefix} ${formatRupiah(h.amt)}</span>
+                    </div>
+                    <div class="hist-meta">
+                        <span class="badge-kategori">${escapeHTML(h.category)}</span>
+                        <div class="hist-actions">
+                            <span class="hist-time">${tglSingkat} • ${timeStr}</span>
+                            <button class="btn-edit-trx" onclick="openEditTrxModal('${h.id}')">✏️</button>
+                        </div>
+                    </div>
+                </div>
+            </li>`;
+        });
+        html += `</ul>`;
+        return html;
+    }
+
+    function renderDatePopupCard(allTrxByDateMap, todayKey) {
+        if (!selectedDateKey || isPrintMode) return;
+
+        const [sy, sm, sd] = selectedDateKey.split('-').map(Number);
+        const sObj = new Date(sy, sm - 1, sd);
+        const dayName = DAY_NAMES_ID[sObj.getDay()];
+        const isTodayTag = (selectedDateKey === todayKey) ? ' (Hari Ini)' : '';
+        const list = allTrxByDateMap[selectedDateKey] || [];
+
+        let totalIn = 0;
+        let totalOut = 0;
+        list.forEach(t => {
+            if (t.type === 'in') totalIn += Number(t.amt) || 0;
+            if (t.type === 'out') totalOut += Number(t.amt) || 0;
+        });
+
+        document.getElementById('date-popup-title').innerText = `📅 ${dayName}, ${sd} ${MONTH_CAPITAL[sm - 1]} ${sy}${isTodayTag}`;
+        document.getElementById('date-popup-subtitle').innerText = `${list.length} transaksi • Masuk: ${formatRupiah(totalIn)} • Keluar: ${formatRupiah(totalOut)}`;
+        document.getElementById('date-popup-body').innerHTML = renderTransactionListHTML(list, false);
+    }
+
+    function renderCategoryPopupCard(filteredHistory) {
+        if (!activeCategoryFilter || isPrintMode) return;
+
+        const catTrx = filteredHistory.filter(trx => trx.type === 'out' && (trx.category || 'Lainnya') === activeCategoryFilter);
+        let totalCat = 0;
+        catTrx.forEach(t => { totalCat += Number(t.amt) || 0; });
+
+        document.getElementById('cat-popup-title').innerText = `🏷️ Kategori: ${escapeHTML(activeCategoryFilter)}`;
+        document.getElementById('cat-popup-subtitle').innerText = `${catTrx.length} transaksi • Total: ${formatRupiah(totalCat)}`;
+        document.getElementById('cat-popup-body').innerHTML = renderTransactionListHTML(catTrx, false);
+    }
+
+    function renderCalendarWidget(filteredHistory, allTrxByDateMap) {
+        const now = new Date();
+        const todayKey = formatDateKey(now);
+        const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+        let calYear = parseInt(document.getElementById('hist-year-select').value) || now.getFullYear();
+        let calMonth = parseInt(document.getElementById('hist-month-select').value);
+
+        const headingEl = document.getElementById('cal-month-heading');
+        if (headingEl) {
+            headingEl.innerText = `📅 Kalender Riwayat — ${MONTH_CAPITAL[calMonth]} ${calYear}`;
+        }
+
+        const firstDayOfMonth = new Date(calYear, calMonth, 1);
+        const startWeekday = firstDayOfMonth.getDay();
+        const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+        let activeDaysCount = 0;
+        let missedDaysCount = 0;
+
+        for (let d = 1; d <= daysInMonth; d++) {
+            const cellDate = new Date(calYear, calMonth, d);
+            const key = formatDateKey(cellDate);
+            const hasTrx = !!(allTrxByDateMap[key] && allTrxByDateMap[key].length > 0);
+            if (hasTrx) {
+                activeDaysCount++;
+            } else if (cellDate < todayMidnight) {
+                missedDaysCount++;
+            }
+        }
+
+        const statsEl = document.getElementById('cal-stats-line');
+        if (statsEl) {
+            statsEl.innerText = `Ada transaksi: ${activeDaysCount} hr • Kosong: ${missedDaysCount} hr • Total: ${daysInMonth} hr`;
+        }
+
+        if (!selectedDateKey) {
+            if (calYear === now.getFullYear() && calMonth === now.getMonth()) {
+                selectedDateKey = todayKey;
+            } else {
+                const keysInThisMonth = Object.keys(allTrxByDateMap)
+                    .filter(k => k.startsWith(`${calYear}-${String(calMonth + 1).padStart(2, '0')}-`))
+                    .sort((a, b) => new Date(b) - new Date(a));
+                selectedDateKey = keysInThisMonth.length > 0 ? keysInThisMonth[0] : `${calYear}-${String(calMonth + 1).padStart(2, '0')}-01`;
+            }
+        }
+
+        const gridEl = document.getElementById('cal-days-grid');
+        if (!gridEl) return;
+
+        let gridHTML = '';
+        for (let i = 0; i < startWeekday; i++) {
+            gridHTML += `<div class="cal-day-empty"></div>`;
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+            const cellDate = new Date(calYear, calMonth, d);
+            const key = formatDateKey(cellDate);
+            const trxCount = (allTrxByDateMap[key] && allTrxByDateMap[key].length) || 0;
+            const hasTrx = trxCount > 0;
+            const isPastEmpty = !hasTrx && cellDate < todayMidnight;
+            const isSelected = !showAllDatesInFilter && (selectedDateKey === key);
+
+            let classes = ['cal-day-cell'];
+            if (hasTrx) classes.push('has-trx');
+            else if (isPastEmpty) classes.push('missed-day');
+            if (isSelected) classes.push('selected-day');
+
+            let markText = '·';
+            if (hasTrx) markText = trxCount > 1 ? `${trxCount}x` : '✓';
+            else if (isPastEmpty) markText = '!';
+
+            gridHTML += `
+                <button type="button" class="${classes.join(' ')}" onclick="selectCalendarDate('${key}')">
+                    <span class="cal-day-num">${d}</span>
+                    <span class="cal-day-mark">${markText}</span>
+                </button>
+            `;
+        }
+        gridEl.innerHTML = gridHTML;
+
+        const btnShowAllTop = document.getElementById('btn-cal-show-all');
+        const btnBannerToggle = document.getElementById('btn-banner-toggle');
+        if (btnShowAllTop) {
+            btnShowAllTop.classList.toggle('active-mode', showAllDatesInFilter);
+        }
+        if (btnBannerToggle) {
+            btnBannerToggle.innerText = showAllDatesInFilter ? 'Sembunyikan' : 'Tampilkan Semua';
+        }
+
+        const bannerTextEl = document.getElementById('selected-date-text');
+        if (bannerTextEl) {
+            if (showAllDatesInFilter) {
+                bannerTextEl.innerHTML = `📌 Menampilkan: <span>Semua transaksi bulan ini</span>`;
+            } else if (selectedDateKey) {
+                const [sy, sm, sd] = selectedDateKey.split('-').map(Number);
+                const sObj = new Date(sy, sm - 1, sd);
+                const dayName = DAY_NAMES_ID[sObj.getDay()];
+                const formattedFull = `${dayName}, ${sd} ${MONTH_CAPITAL[sm - 1]} ${sy}`;
+                const isTodayTag = (selectedDateKey === todayKey) ? ' (Hari Ini)' : '';
+                const countOnDate = (allTrxByDateMap[selectedDateKey] && allTrxByDateMap[selectedDateKey].length) || 0;
+                bannerTextEl.innerHTML = `📌 <span>${formattedFull}${isTodayTag}</span> • <span style="color:var(--text-muted);">${countOnDate} trx</span>`;
+            }
+        }
+
+        renderDatePopupCard(allTrxByDateMap, todayKey);
+    }
 
     function renderApp() {
         if(accounts.length === 0) return;
@@ -974,6 +2347,7 @@
 
         let filteredHistory = []; 
         let expenseByCategoryData = {};
+        let allTrxByDateMap = {};
         
         if (activeAccount.history && activeAccount.history.length > 0) {
             filteredHistory = activeAccount.history.filter(trx => {
@@ -982,6 +2356,10 @@
             });
 
             filteredHistory.forEach(trx => {
+                let dateKey = formatDateKey(new Date(trx.datetime));
+                if (!allTrxByDateMap[dateKey]) allTrxByDateMap[dateKey] = [];
+                allTrxByDateMap[dateKey].push(trx);
+
                 let amt = Number(trx.amt) || 0;
                 if (trx.type === 'out') {
                     if(trx.category !== 'Transfer Keluar') {
@@ -993,26 +2371,23 @@
         }
         
         document.getElementById('active-acc-name').innerText = escapeHTML(activeAccount.name);
-        
-        // Panggil fungsi perhitungan saldo untuk 3 slot atas
         updateBalanceCard(); 
-
+        renderCalendarWidget(filteredHistory, allTrxByDateMap);
         renderChart(expenseByCategoryData);
+        renderCategoryPopupCard(filteredHistory);
 
         const historyContainer = document.getElementById('history-container');
-        const indicator = document.getElementById('filter-indicator');
-        let displayHistory = filteredHistory;
-        
-        if (activeCategoryFilter) {
-            displayHistory = filteredHistory.filter(trx => trx.type === 'out' && (trx.category || 'Lainnya') === activeCategoryFilter);
-            indicator.style.display = 'flex';
-            document.getElementById('active-filter-name').innerText = escapeHTML(activeCategoryFilter);
-        } else {
-            indicator.style.display = 'none';
+
+        if (!isPrintMode && !showAllDatesInFilter) {
+            historyContainer.style.display = 'none';
+            historyContainer.innerHTML = '';
+            return;
         }
 
+        historyContainer.style.display = 'block';
+
         let trxByDateMap = {};
-        displayHistory.forEach(trx => {
+        filteredHistory.forEach(trx => {
             let key = formatDateKey(new Date(trx.datetime));
             if (!trxByDateMap[key]) trxByDateMap[key] = [];
             trxByDateMap[key].push(trx);
@@ -1020,32 +2395,27 @@
 
         let currDate = new Date(startDate.getTime());
         let endLoopDate = new Date(endDate.getTime());
-        const diffDays = Math.ceil((endLoopDate - currDate) / (1000 * 60 * 60 * 24));
         
         let dateKeysToRender = [];
-        if (diffDays > 31) dateKeysToRender = Object.keys(trxByDateMap).sort((a, b) => new Date(b) - new Date(a));
-        else {
-            let tempDate = new Date(endLoopDate.getTime());
-            while (tempDate >= currDate) {
-                dateKeysToRender.push(formatDateKey(tempDate));
-                tempDate.setDate(tempDate.getDate() - 1);
-            }
+        let tempDate = new Date(endLoopDate.getTime());
+        while (tempDate >= currDate) {
+            dateKeysToRender.push(formatDateKey(tempDate));
+            tempDate.setDate(tempDate.getDate() - 1);
         }
 
         if (isPrintMode) { dateKeysToRender.reverse(); }
 
         if(dateKeysToRender.length === 0) {
-            historyContainer.innerHTML = `<div class="empty-day-row" style="margin-top:20px; font-size:13px;">Belum ada riwayat transaksi pada rentang tanggal ini.</div>`;
+            historyContainer.innerHTML = `<div class="empty-day-row">Belum ada riwayat transaksi pada bulan ini.</div>`;
             return;
         }
 
         if (isPrintMode) {
             let kopHTML = `
-            <div style="text-align: center; margin-bottom: 20px;">
-                <h3 style="margin: 0; font-size: 18px; font-weight: 800; color: #0f172a; text-transform: uppercase; letter-spacing: 1px;">Laporan Rincian Transaksi</h3>
+            <div style="text-align: center; margin-bottom: 16px;">
+                <h3 style="margin: 0; font-size: 16px; font-weight: 800; color: #0f172a; text-transform: uppercase;">Laporan Rincian Transaksi Bulanan</h3>
                 <p style="margin: 4px 0 0; font-size: 12px; color: #334155;">Buku Keuangan Juragan - Akun: <strong>${escapeHTML(activeAccount.name)}</strong></p>
-                <hr style="border: none; border-top: 2px solid #0f172a; margin-top: 12px; margin-bottom: 2px;">
-                <hr style="border: none; border-top: 1px solid #0f172a; margin-top: 2px; margin-bottom: 16px;">
+                <hr style="border: none; border-top: 2px solid #0f172a; margin-top: 10px;">
             </div>
             `;
 
@@ -1100,61 +2470,119 @@
             let htmlGroups = '';
             dateKeysToRender.forEach(dateKey => {
                 let dayTrxList = trxByDateMap[dateKey] || [];
+                if (dayTrxList.length === 0) return;
                 let [y, m, d] = dateKey.split('-');
                 let tempDateObj = new Date(y, m - 1, d);
-                htmlGroups += renderDayGroupHTML(tempDateObj, dayTrxList);
+                const dateStr = tempDateObj.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+                htmlGroups += `<div class="day-group">`;
+                htmlGroups += `<div class="day-header"><span>📅 ${dateStr}</span><span>${dayTrxList.length} transaksi</span></div>`;
+                htmlGroups += renderTransactionListHTML(dayTrxList, false);
+                htmlGroups += `</div>`;
             });
-            historyContainer.innerHTML = htmlGroups;
+            historyContainer.innerHTML = htmlGroups || `<div class="empty-day-row">Belum ada riwayat transaksi pada bulan ini.</div>`;
         }
     }
 
-    function renderDayGroupHTML(dateObj, dayTrxList) {
-        const dateStr = dateObj.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-        const isEmpty = dayTrxList.length === 0;
-        
-        let html = `<div class="day-group ${isEmpty ? 'empty-day-group' : ''}">`;
-        
-        html += `<div class="day-header"><span>📅 ${dateStr}</span><span>${dayTrxList.length} transaksi</span></div>`;
+    /* ========= DIAGRAM LINGKARAN INFOGRAFIS (SEGMEN PISAH SAMA DI LAYAR & PDF) ========= */
+    function polarToCartesian(cx, cy, r, angleDeg) {
+        const rad = (angleDeg - 90) * Math.PI / 180.0;
+        return {
+            x: cx + (r * Math.cos(rad)),
+            y: cy + (r * Math.sin(rad))
+        };
+    }
 
-        if (isEmpty) {
-            html += `<div class="empty-day-row">- Kosong -</div>`;
-        } else {
-            html += `<ul class="history-list">`;
-            if (isPrintMode) dayTrxList.sort((a, b) => new Date(a.datetime) - new Date(b.datetime));
-            else dayTrxList.sort((a, b) => new Date(b.datetime) - new Date(a.datetime));
-            
-            dayTrxList.forEach(h => {
-                let timeStr = new Date(h.datetime).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':');
-                let amtClass = h.type === 'in' ? 'in' : 'out';
-                let amtPrefix = h.type === 'in' ? '+' : '-';
-                
-                html += `
-                <li class="history-item type-${h.type}">
-                    <div class="hist-info">
-                        <div class="hist-top-row">
-                            <span class="hist-desc">${escapeHTML(h.desc)}</span>
-                            <span class="hist-amt ${amtClass}">${amtPrefix} ${formatRupiah(h.amt)}</span>
-                        </div>
-                        <div class="hist-meta">
-                            <div class="badges">
-                                <span class="badge badge-kategori">${escapeHTML(h.category)}</span>
-                            </div>
-                            <div class="hist-actions">
-                                <span class="hist-time">${timeStr}</span>
-                                <button class="btn-edit-trx" onclick="openEditTrxModal('${h.id}')">✏️</button>
-                            </div>
-                        </div>
-                    </div>
-                </li>`;
-            });
-            html += `</ul>`;
+    function createArcSectorPath(cx, cy, rOuter, rInner, startAngle, endAngle) {
+        if (endAngle - startAngle >= 359.9) {
+            endAngle = startAngle + 359.8;
         }
-        html += `</div>`;
-        return html;
+        const p1 = polarToCartesian(cx, cy, rOuter, startAngle);
+        const p2 = polarToCartesian(cx, cy, rOuter, endAngle);
+        const p3 = polarToCartesian(cx, cy, rInner, endAngle);
+        const p4 = polarToCartesian(cx, cy, rInner, startAngle);
+        const largeArc = (endAngle - startAngle) > 180 ? 1 : 0;
+
+        return [
+            `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)}`,
+            `A ${rOuter} ${rOuter} 0 ${largeArc} 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`,
+            `L ${p3.x.toFixed(2)} ${p3.y.toFixed(2)}`,
+            `A ${rInner} ${rInner} 0 ${largeArc} 0 ${p4.x.toFixed(2)} ${p4.y.toFixed(2)}`,
+            'Z'
+        ].join(' ');
+    }
+
+    function buildExplodedInfographicSVG(entries, totalVal) {
+        const W = 400;
+        const H = 310;
+        const cx = 200;
+        const cy = 155;
+        const rOuter = 116;
+        const rInner = 64;
+        const count = entries.length;
+        const gapDeg = count > 1 ? Math.min(4.2, 24 / count) : 0;
+        const explodeDist = count > 1 ? 8 : 0;
+
+        let currentAngle = 0;
+        let slicesSVG = '';
+
+        entries.forEach((item) => {
+            const sweep = (item.amount / totalVal) * 360;
+            const startAngle = currentAngle + gapDeg / 2;
+            const endAngle = currentAngle + sweep - gapDeg / 2;
+            const midAngle = currentAngle + sweep / 2;
+
+            const safeStart = startAngle;
+            const safeEnd = Math.max(startAngle + 1.5, endAngle);
+
+            const midRad = (midAngle - 90) * Math.PI / 180;
+            const isSelected = (!isPrintMode && activeCategoryFilter === item.label);
+            const offset = isSelected ? explodeDist + 6 : explodeDist;
+            const dx = Math.cos(midRad) * offset;
+            const dy = Math.sin(midRad) * offset;
+
+            const pathData = createArcSectorPath(cx, cy, rOuter, rInner, safeStart, safeEnd);
+            const rMid = (rOuter + rInner) / 2;
+            const labelPos = polarToCartesian(cx, cy, rMid, midAngle);
+            const showInsidePct = sweep >= 24;
+            const clickAttr = !isPrintMode ? `onclick="toggleCategoryFilter('${escapeHTML(item.label)}')"` : '';
+            const filterAttr = !isPrintMode ? `filter="url(#sliceShadow)"` : '';
+
+            slicesSVG += `
+                <g class="infographic-slice" transform="translate(${dx.toFixed(2)}, ${dy.toFixed(2)})" ${clickAttr}>
+                    <path d="${pathData}" fill="${item.color}" stroke="#ffffff" stroke-width="2" stroke-linejoin="round" ${filterAttr} />
+                    ${showInsidePct ? `
+                        <text x="${labelPos.x.toFixed(1)}" y="${(labelPos.y + 4).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800">${item.percent}%</text>
+                    ` : ''}
+                </g>
+            `;
+            currentAngle += sweep;
+        });
+
+        const totalShort = formatRupiah(totalVal);
+        const hubFilterAttr = !isPrintMode ? `filter="url(#hubShadow)"` : '';
+
+        return `
+            <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <filter id="sliceShadow" x="-15%" y="-15%" width="130%" height="130%">
+                        <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.16" />
+                    </filter>
+                    <filter id="hubShadow" x="-20%" y="-20%" width="140%" height="140%">
+                        <feDropShadow dx="0" dy="2" stdDeviation="3.5" flood-color="#0f172a" flood-opacity="0.12" />
+                    </filter>
+                </defs>
+                ${slicesSVG}
+                <circle cx="${cx}" cy="${cy}" r="51" fill="#ffffff" stroke="#e2e8f0" stroke-width="2.5" ${hubFilterAttr} />
+                <text x="${cx}" y="${cy - 18}" text-anchor="middle" fill="#64748b" font-size="8.5" font-weight="800" letter-spacing="0.6">TOTAL KELUAR</text>
+                <text x="${cx}" y="${cy + 3}" text-anchor="middle" fill="#0f172a" font-size="12.5" font-weight="800">${totalShort}</text>
+                <text x="${cx}" y="${cy + 19}" text-anchor="middle" fill="#4f46e5" font-size="9" font-weight="700">${count} Kategori</text>
+            </svg>
+        `;
     }
 
     function renderChart(dataObj) {
         const chartWrapper = document.getElementById('chart-wrapper');
+        const chartContainer = document.getElementById('chart-container');
         const legendContainer = document.getElementById('custom-legend');
         
         const labels = Object.keys(dataObj);
@@ -1162,109 +2590,43 @@
 
         if (labels.length === 0) {
             chartWrapper.style.display = 'none';
-            if (myChart) myChart.destroy();
+            chartContainer.innerHTML = '';
+            legendContainer.innerHTML = '';
             return;
         }
 
         chartWrapper.style.display = 'flex';
-        const ctx = document.getElementById('expenseChart').getContext('2d');
+        const totalVal = dataValues.reduce((a, b) => a + b, 0);
 
-        if (myChart) myChart.destroy();
-
-        const tickColor = isPrintMode ? '#334155' : '#94a3b8';
-        const gridColor = isPrintMode ? 'rgba(0, 0, 0, 0.08)' : 'rgba(255, 255, 255, 0.05)';
-
-        myChart = new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: labels,
-                datasets: [{
-                    label: 'Total Pengeluaran',
-                    data: dataValues,
-                    backgroundColor: chartColors.slice(0, labels.length),
-                    borderRadius: 8,
-                    borderSkipped: false,
-                    barPercentage: 0.6
-                }]
-            },
-            options: {
-                animation: !isPrintMode, 
-                responsive: true, 
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false },
-                    tooltip: { 
-                        backgroundColor: 'rgba(15, 23, 42, 0.9)', titleFont: {size: 13, family: "'Plus Jakarta Sans'"}, 
-                        bodyFont: {size: 14, weight: 'bold', family: "'Plus Jakarta Sans'"}, 
-                        padding: 12, cornerRadius: 10, displayColors: false,
-                        callbacks: { label: function(context) { return formatRupiah(context.raw); } } 
-                    }
-                },
-                scales: {
-                    x: { 
-                        grid: { display: false }, 
-                        ticks: { 
-                            color: tickColor, 
-                            font: { size: 10, family: "'Plus Jakarta Sans'", weight: '600' },
-                            maxRotation: 0,
-                            minRotation: 0,
-                            callback: function(value) {
-                                let label = this.getLabelForValue(value);
-                                if (typeof label === 'string' && label.length > 8 && label.includes(' ')) {
-                                    let words = label.split(' ');
-                                    let lines = [];
-                                    let currentLine = words[0];
-                                    for (let i = 1; i < words.length; i++) {
-                                        if (currentLine.length + words[i].length + 1 <= 9) {
-                                            currentLine += ' ' + words[i];
-                                        } else {
-                                            lines.push(currentLine);
-                                            currentLine = words[i];
-                                        }
-                                    }
-                                    lines.push(currentLine);
-                                    return lines;
-                                }
-                                return label;
-                            }
-                        } 
-                    },
-                    y: {
-                        grid: { color: gridColor, borderDash: [5, 5] },
-                        ticks: { 
-                            color: tickColor, font: { size: 10, family: "'Plus Jakarta Sans'" },
-                            callback: function(value) {
-                                if(value >= 1000000) return (value/1000000) + 'M';
-                                if(value >= 1000) return (value/1000) + 'K';
-                                return value;
-                            }
-                        }, beginAtZero: true
-                    }
-                }
-            }
-        });
-
-        let totalVal = dataValues.reduce((a, b) => a + b, 0);
-        let legendHTML = '<div class="legend-grid">';
-        labels.forEach((label, index) => {
-            const color = chartColors[index];
-            const amount = dataValues[index];
+        const entries = labels.map((label, idx) => {
+            const amount = dataValues[idx];
             const percent = totalVal > 0 ? Math.round((amount / totalVal) * 100) : 0;
-            const isActiveClass = (activeCategoryFilter === label) ? 'active' : '';
-            
+            return {
+                label,
+                amount,
+                percent,
+                color: getColorForIndex(idx)
+            };
+        }).sort((a, b) => b.amount - a.amount);
+
+        chartContainer.innerHTML = buildExplodedInfographicSVG(entries, totalVal);
+
+        let legendHTML = '<div class="legend-grid">';
+        entries.forEach((item) => {
+            const isActiveClass = (!isPrintMode && activeCategoryFilter === item.label) ? 'active' : '';
             legendHTML += `
-                <div class="legend-item ${isActiveClass}" onclick="${!isPrintMode ? `toggleCategoryFilter('${escapeHTML(label)}')` : ''}">
+                <div class="legend-item ${isActiveClass}" onclick="${!isPrintMode ? `toggleCategoryFilter('${escapeHTML(item.label)}')` : ''}">
                     <div class="legend-header">
                         <div class="legend-left">
-                            <div class="legend-color" style="background-color: ${color}"></div>
-                            <span class="legend-label">${escapeHTML(label)}</span>
+                            <div class="legend-color" style="background-color: ${item.color}"></div>
+                            <span class="legend-label">${escapeHTML(item.label)}</span>
                         </div>
-                        <span class="legend-percent">${percent}%</span>
+                        <span class="legend-percent">${item.percent}%</span>
                     </div>
                     <div class="legend-bar-bg">
-                        <div class="legend-bar-fill" style="width: ${percent}%; background-color: ${color}"></div>
+                        <div class="legend-bar-fill" style="width: ${item.percent}%; background-color: ${item.color}"></div>
                     </div>
-                    <span class="legend-amount">${formatRupiah(amount)}</span>
+                    <span class="legend-amount">${formatRupiah(item.amount)}</span>
                 </div>
             `;
         });
@@ -1283,14 +2645,14 @@
 
         if(!activeId) return showToast("Buat/pilih akun terlebih dahulu!", true);
         if (amount <= 0) return showToast("Masukkan nominal uang yang valid!", true);
-        if(category === 'add_new') return showToast("Pilih atau ketik kategori dengan benar!", true);
 
         const btnSubmit = document.getElementById('btn-submit');
         const originalText = btnSubmit.innerText;
-        btnSubmit.innerText = "⏳ MENYIMPAN...";
+        btnSubmit.innerText = "⏳ Menyimpan...";
         btnSubmit.disabled = true;
+        setSyncingState(true);
 
-        fetch(SCRIPT_URL, {
+        fetch(getScriptUrl(), {
             method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({
                 action: 'addTransaction',
@@ -1300,22 +2662,21 @@
         .then(res => { if (!res.ok) throw new Error("Network error"); })
         .then(() => {
             document.getElementById('input-amount').value = '';
-            document.getElementById('input-desc').value = '';
+            resetNoteFields();
             setDefaultDateTime(); 
+            updateCategoryLauncherDisplay();
             btnSubmit.innerText = originalText; btnSubmit.disabled = false;
             showToast("Transaksi berhasil disimpan!");
             loadData();
         }).catch(() => {
             btnSubmit.innerText = originalText; btnSubmit.disabled = false;
+            setSyncingState(false);
             showToast("Gagal menyimpan transaksi!", true);
         });
     }
 
     function openTransferModal() {
-        if(accounts.length < 2) {
-            return showToast("Minimal harus ada 2 akun untuk melakukan transfer!", true);
-        }
-        
+        if(accounts.length < 2) return showToast("Minimal harus ada 2 akun untuk melakukan transfer!", true);
         const fromSelect = document.getElementById('transfer-from');
         const activeAccId = document.getElementById('account-selector').value;
         
@@ -1328,11 +2689,9 @@
         fromSelect.value = activeAccId;
 
         updateTransferToSelect();
-        
         document.getElementById('transfer-amount').value = '';
         document.getElementById('transfer-desc').value = '';
-        document.getElementById('transfer-datetime').value = getCurrentDateTimeLocal();
-        
+        setDateTimeFieldValue('transfer-datetime', 'transfer-dt-display', getCurrentDateTimeLocal());
         openModal('transfer-modal');
     }
 
@@ -1342,7 +2701,6 @@
         const fromId = document.getElementById('transfer-from').value;
         const toSelect = document.getElementById('transfer-to');
         toSelect.innerHTML = '';
-        
         let setFirst = true;
         accounts.forEach(acc => {
             if(acc.id !== fromId) {
@@ -1371,10 +2729,11 @@
 
         const btnSubmit = document.getElementById('btn-submit-transfer');
         const originalText = btnSubmit.innerText;
-        btnSubmit.innerText = "⏳ MENGIRIM...";
+        btnSubmit.innerText = "⏳ Mengirim...";
         btnSubmit.disabled = true;
+        setSyncingState(true);
 
-        fetch(SCRIPT_URL, {
+        fetch(getScriptUrl(), {
             method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({
                 action: 'transferFund',
@@ -1389,6 +2748,7 @@
             loadData();
         }).catch(() => {
             btnSubmit.innerText = originalText; btnSubmit.disabled = false;
+            setSyncingState(false);
             showToast("Gagal melakukan transfer!", true);
         });
     }
@@ -1401,14 +2761,10 @@
 
         document.getElementById('edit-trx-id').value = trx.id;
         document.getElementById('edit-trx-type').value = trx.type;
-        
         populateSelectOptions('edit-trx-category', trx.type, true);
-        toggleFormFields('edit-trx-type', 'edit-trx-category'); 
         
         const editCatEl = document.getElementById('edit-trx-category');
-        if (trx.category) {
-            editCatEl.value = trx.category;
-        }
+        if (trx.category) editCatEl.value = trx.category;
         
         let dt = new Date(trx.datetime);
         const yyyy = dt.getFullYear();
@@ -1416,7 +2772,7 @@
         const dd = String(dt.getDate()).padStart(2, '0');
         const hh = String(dt.getHours()).padStart(2, '0');
         const min = String(dt.getMinutes()).padStart(2, '0');
-        document.getElementById('edit-trx-datetime').value = `${yyyy}-${mm}-${dd}T${hh}:${min}`;
+        setDateTimeFieldValue('edit-trx-datetime', 'edit-trx-dt-display', `${yyyy}-${mm}-${dd}T${hh}:${min}`);
         
         let inputAmount = document.getElementById('edit-trx-amount');
         inputAmount.value = trx.amt; formatCurrencyInput(inputAmount);
@@ -1440,9 +2796,9 @@
         if(category === 'add_new') return showToast("Pilih kategori dengan benar!", true);
 
         closeEditTrxModal();
-        document.getElementById('loading-overlay').style.display = 'flex';
+        setSyncingState(true);
 
-        fetch(SCRIPT_URL, {
+        fetch(getScriptUrl(), {
             method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({
                 action: 'editTransaction',
@@ -1451,21 +2807,21 @@
         })
         .then(res => { if (!res.ok) throw new Error("Network error"); })
         .then(() => { showToast("Transaksi diubah!"); loadData(); })
-        .catch(err => { showToast('Gagal edit transaksi!', true); document.getElementById('loading-overlay').style.display = 'none'; });
+        .catch(() => { showToast('Gagal edit transaksi!', true); setSyncingState(false); });
     }
 
     function deleteTrx() {
         const trxId = document.getElementById('edit-trx-id').value;
         if (!confirm("YAKIN INGIN MENGHAPUS TRANSAKSI INI?")) return;
         closeEditTrxModal();
-        document.getElementById('loading-overlay').style.display = 'flex';
-        fetch(SCRIPT_URL, {
+        setSyncingState(true);
+        fetch(getScriptUrl(), {
             method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({ action: 'deleteTransaction', payload: { trxId: trxId, accountId: document.getElementById('account-selector').value } })
         })
         .then(res => { if (!res.ok) throw new Error("Network error"); })
         .then(() => { showToast("Transaksi dihapus!"); loadData(); })
-        .catch(err => { showToast('Gagal hapus transaksi!', true); document.getElementById('loading-overlay').style.display = 'none'; });
+        .catch(() => { showToast('Gagal hapus transaksi!', true); setSyncingState(false); });
     }
 
     function addNewAccount() {
@@ -1473,14 +2829,14 @@
         if (!name) return;
         let balance = parseInt(prompt("Saldo awal:") || "0");
         if(isNaN(balance)) balance = 0;
-        document.getElementById('loading-overlay').style.display = 'flex';
-        fetch(SCRIPT_URL, {
+        setSyncingState(true);
+        fetch(getScriptUrl(), {
             method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({ action: 'addAccount', payload: { name: name, balance: balance } })
         })
         .then(res => { if (!res.ok) throw new Error("Network error"); })
         .then(() => { showToast(`Akun ${escapeHTML(name)} dibuat!`); loadData(); })
-        .catch(err => { showToast('Gagal buat akun!', true); document.getElementById('loading-overlay').style.display = 'none'; });
+        .catch(() => { showToast('Gagal buat akun!', true); setSyncingState(false); });
     }
 
     function openEditModal() {
@@ -1500,14 +2856,14 @@
         let newBalance = parseInt(document.getElementById('edit-acc-balance').value) || 0;
         if(!newName) return showToast("Nama akun tidak boleh kosong", true);
         closeEditModal();
-        document.getElementById('loading-overlay').style.display = 'flex';
-        fetch(SCRIPT_URL, {
+        setSyncingState(true);
+        fetch(getScriptUrl(), {
             method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({ action: 'editAccount', payload: { id: activeId, name: newName, balance: newBalance } })
         })
         .then(res => { if (!res.ok) throw new Error("Network error"); })
         .then(() => { showToast("Informasi akun diperbarui!"); loadData(); })
-        .catch(err => { showToast('Gagal perbarui akun!', true); document.getElementById('loading-overlay').style.display = 'none'; });
+        .catch(() => { showToast('Gagal perbarui akun!', true); setSyncingState(false); });
     }
 
     function deleteActiveAccount() {
@@ -1516,41 +2872,22 @@
         if(!acc) return;
         if(!confirm(`YAKIN HAPUS AKUN: "${acc.name}" beserta semua riwayatnya?`)) return;
         closeEditModal();
-        document.getElementById('loading-overlay').style.display = 'flex';
-        fetch(SCRIPT_URL, {
+        setSyncingState(true);
+        fetch(getScriptUrl(), {
             method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({ action: 'deleteAccount', payload: { id: activeId } })
         })
         .then(res => { if (!res.ok) throw new Error("Network error"); })
         .then(() => { showToast("Akun dihapus!"); loadData(); })
-        .catch(err => { showToast('Gagal hapus akun!', true); document.getElementById('loading-overlay').style.display = 'none'; });
+        .catch(() => { showToast('Gagal hapus akun!', true); setSyncingState(false); });
     }
 
-    // =========================================================
-    // FUNGSI UPDATE SLOT SALDO & RINGKASAN MASUK/KELUAR (SUDAH DIUBAH)
-    // =========================================================
     function updateBalanceCard() {
         const selector = document.getElementById('account-selector');
         const activeAccount = accounts.find(acc => acc.id === selector.value);
         if (!activeAccount) return;
 
-        const yearFilterVal = document.getElementById('year-filter').value;
-        const now = new Date();
-        const currentYear = now.getFullYear();
-        let selectedYear = yearFilterVal === 'all' ? currentYear : parseInt(yearFilterVal);
-
-        let prevMonth = parseInt(document.getElementById('prev-month-filter').value);
-        let prevYear = selectedYear;
-
-        const getDates = (monthNum, yearNum, type) => {
-            if (type === 'year') {
-                if (yearFilterVal === 'all') return { start: new Date('2000-01-01'), end: new Date('2099-12-31') };
-                return { start: new Date(yearNum, 0, 1), end: new Date(yearNum, 11, 31, 23, 59, 59) };
-            }
-            return { start: new Date(yearNum, monthNum, 1), end: new Date(yearNum, monthNum + 1, 0, 23, 59, 59) };
-        };
-
-        const calcNet = (dates, isAllTime) => {
+        const calcNet = (dates) => {
             let inc = 0; let exp = 0;
             if(activeAccount.history) {
                 activeAccount.history.forEach(trx => {
@@ -1561,123 +2898,70 @@
                     }
                 });
             }
-            let base = isAllTime ? (Number(activeAccount.initialBalance) || 0) : 0;
-            return { net: base + inc - exp, income: inc, expense: exp };
+            return { net: inc - exp, income: inc, expense: exp };
         };
 
-        // 1. Hitung Saldo Keseluruhan / Pertahun (Slot 1)
-        const yearDates = getDates(null, selectedYear, 'year');
-        const yearData = calcNet(yearDates, yearFilterVal === 'all');
-        
-        // 2. Hitung Saldo Bulan Sebelumnya (Slot 2)
-        const prevDates = getDates(prevMonth, prevYear, 'month');
-        const prevData = calcNet(prevDates, false);
-
-        // 3. Hitung Saldo Dinamis (Slot 3 & Ringkasan) MENGIKUTI FILTER RIWAYAT
         const startDateVal = document.getElementById('filter-start-date').value;
         const endDateVal = document.getElementById('filter-end-date').value;
         const startDate = startDateVal ? new Date(startDateVal + 'T00:00:00') : new Date('2020-01-01');
         const endDate = endDateVal ? new Date(endDateVal + 'T23:59:59') : new Date('2099-12-31');
         
-        const historyMode = document.getElementById('history-mode').value;
-        const primaryData = calcNet({start: startDate, end: endDate}, historyMode === 'all');
+        const primaryData = calcNet({start: startDate, end: endDate});
 
-        const renderVal = (elId, val) => {
-            const el = document.getElementById(elId);
-            el.innerText = formatRupiah(val);
-            el.className = 'balance-val ' + (val > 0 ? 'positive' : (val < 0 ? 'negative' : 'neutral'));
-        };
+        const el = document.getElementById('primary-month-balance-val');
+        el.innerText = formatRupiah(primaryData.net);
+        el.className = 'balance-val ' + (primaryData.net > 0 ? 'positive' : (primaryData.net < 0 ? 'negative' : 'neutral'));
 
-        // Render Angka ke 3 Slot Saldo Atas
-        renderVal('year-balance-val', yearData.net);
-        renderVal('prev-month-balance-val', prevData.net);
-        renderVal('primary-month-balance-val', primaryData.net);
-
-        // Update Label Text (Dinamis sesuai Filter Riwayat)
-        let periodText = "PERIODE";
-        let shortLabel = "Periode";
-        
-        if (historyMode === 'month') {
-            const m = parseInt(document.getElementById('hist-month-select').value);
-            const y = document.getElementById('hist-year-select').value;
-            periodText = `${MONTH_NAMES[m]} ${y}`;
-            shortLabel = MONTH_NAMES[m];
-        } else if (historyMode === 'year') {
-            const y = document.getElementById('hist-only-year-select').value;
-            periodText = `TAHUN ${y}`;
-            shortLabel = `Th ${y}`;
-        } else if (historyMode === 'custom') {
-            periodText = "CUSTOM TGL";
-            shortLabel = "Custom";
-        } else {
-            periodText = "SEMUA WAKTU";
-            shortLabel = "Semua";
-        }
+        const m = parseInt(document.getElementById('hist-month-select').value);
+        const y = document.getElementById('hist-year-select').value;
+        const periodText = `${MONTH_NAMES[m]} ${y}`;
 
         document.getElementById('dynamic-period-label').innerText = periodText;
-        document.getElementById('lbl-income').innerText = `Masuk (${shortLabel})`;
-        document.getElementById('lbl-expense').innerText = `Keluar (${shortLabel})`;
-
-        // Update Ringkasan Masuk & Keluar
         document.getElementById('val-income-month').innerText = formatRupiah(primaryData.income);
         document.getElementById('val-expense-month').innerText = formatRupiah(primaryData.expense);
 
-        // Update Trend
         const trendEl = document.getElementById('trend-display');
         let netFlow = primaryData.income - primaryData.expense;
         
-        if (netFlow > 0) trendEl.innerHTML = `<span style="color: var(--success);">📈 Surplus ${shortLabel}: +${formatRupiah(netFlow)}</span>`;
-        else if (netFlow < 0) trendEl.innerHTML = `<span style="color: var(--danger);">📉 Minus ${shortLabel}: -${formatRupiah(Math.abs(netFlow))}</span>`;
-        else trendEl.innerHTML = `<span style="color: var(--text-muted);">➖ Balance ${shortLabel}</span>`;
+        if (netFlow > 0) trendEl.innerHTML = `<span style="color: var(--success);">📈 Arus Kas Surplus</span>`;
+        else if (netFlow < 0) trendEl.innerHTML = `<span style="color: var(--danger);">📉 Arus Kas Defisit</span>`;
+        else trendEl.innerHTML = `<span style="color: var(--text-muted);">➖ Arus Kas Seimbang</span>`;
     }
 
     window.onload = () => { 
         setDefaultDateTime(); 
+        updateSyncBadgeUI();
         
         const now = new Date();
         const currentYear = now.getFullYear();
         const currentMonth = now.getMonth();
         
-        // --- 1. SETUP DEFAULT FILTER SALDO ATAS ---
-        const yearFilter = document.getElementById('year-filter');
-        let yearOptions = `<option value="all">KESELURUHAN WAKTU</option>`;
         let onlyYears = '';
         for(let y = currentYear + 2; y >= 2020; y--) {
-            const opt = `<option value="${y}">TAHUN ${y}</option>`;
-            yearOptions += opt;
-            onlyYears += opt;
-        }
-        if(yearFilter) {
-            yearFilter.innerHTML = yearOptions;
-            yearFilter.value = currentYear;
-        }
-
-        // Set Slot 2 (Bulan Mundur) ke Bulan Sebelumnya
-        const prevFilter = document.getElementById('prev-month-filter');
-        if(prevFilter) {
-            let lastM = currentMonth - 1;
-            if(lastM < 0) lastM = 11; 
-            prevFilter.value = lastM;
+            onlyYears += `<option value="${y}">TAHUN ${y}</option>`;
         }
         
-        // --- 2. SETUP DEFAULT FILTER RIWAYAT BAWAH ---
         const histYearSelect = document.getElementById('hist-year-select');
-        const histOnlyYearSelect = document.getElementById('hist-only-year-select');
-        if(histYearSelect) histYearSelect.innerHTML = onlyYears;
-        if(histOnlyYearSelect) histOnlyYearSelect.innerHTML = onlyYears;
-        
-        if(histYearSelect) histYearSelect.value = currentYear;
-        if(histOnlyYearSelect) histOnlyYearSelect.value = currentYear;
+        if(histYearSelect) {
+            histYearSelect.innerHTML = onlyYears;
+            histYearSelect.value = currentYear;
+        }
         
         const histMonthSelect = document.getElementById('hist-month-select');
         if(histMonthSelect) histMonthSelect.value = currentMonth;
         
-        const historyMode = document.getElementById('history-mode');
-        if(historyMode) historyMode.value = 'month';
         toggleHistoryFilterUI(); 
 
         toggleFormFields('input-type', 'input-category');
-        
+        updateCategoryLauncherDisplay();
+
+        const cached = loadAccountsCache();
+        if (cached && cached.length > 0) {
+            accounts = cached;
+            renderSelector();
+            renderApp();
+        }
+
         loadData(); 
     };
 </script>
